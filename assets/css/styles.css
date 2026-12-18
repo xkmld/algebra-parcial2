@@ -696,3 +696,33 @@ button:focus-visible, a:focus-visible, summary:focus-visible {
 .classe-tag { font-family: var(--mono); font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; color: var(--primary); font-weight: 700; margin-bottom: .3rem; }
 .classe > strong { display: block; margin-bottom: .35rem; }
 .answer { font-weight: 600; }
+
+/* ---------- v2: seeds ---------- */
+.seed-bar { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: .7rem .9rem; margin: 0 0 1rem; }
+.seed-row { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; justify-content: space-between; }
+.seed-current { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.seed-label { font-family: var(--mono); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--text-soft); font-weight: 700; cursor: help; }
+.seed-code, .seed-inline { font-family: var(--mono); font-weight: 700; letter-spacing: .04em; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 7px; padding: .18rem .5rem; user-select: all; }
+.seed-inline { font-size: .82em; padding: .05rem .35rem; }
+.seed-save.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.seed-load { display: flex; gap: .4rem; align-items: center; }
+.seed-input { font-family: var(--mono); font-size: .82rem; padding: .35rem .55rem; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--text); min-width: 0; width: 15rem; text-transform: uppercase; }
+.seed-input::placeholder { text-transform: none; }
+.seed-msg { margin-top: .55rem; font-size: .85rem; padding: .4rem .6rem; border-radius: 8px; background: var(--blue-soft); }
+.seed-msg.good { background: var(--ok-soft); }
+.seed-msg.bad { background: var(--bad-soft); }
+.seed-saved { margin-top: .55rem; font-size: .88rem; }
+.seed-saved summary { cursor: pointer; font-weight: 600; color: var(--text-soft); }
+.seed-saved-list { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; gap: .35rem; }
+.seed-saved-list li { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .7rem; padding: .4rem .55rem; background: var(--surface); border: 1px solid var(--line); border-radius: 9px; }
+.seed-saved-title { flex: 1 1 14rem; }
+.seed-saved-date { font-size: .76rem; }
+.seed-saved-actions { display: flex; gap: .3rem; }
+@media (max-width: 640px) { .seed-load, .seed-input { width: 100%; } }
+@media print { .seed-bar { display: none; } }
+
+/* v2: parcials penjats pel professor */
+.mode-legend { flex-basis: 100%; font-size: .8rem; color: var(--muted); margin-top: .15rem; }
+.teacher-note { border-left: 3px solid var(--accent); padding-left: .6rem; }
+.year-table tr.teacher-row td:first-child { color: var(--accent); font-weight: 700; white-space: nowrap; }
+.teacher-box { border-left: 4px solid var(--accent); }

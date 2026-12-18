@@ -94,6 +94,13 @@
           { type: 'vecs', n, maxRows: Math.max(1, n - 1), allowEmpty: true, label: 'Base de Ker(f):', validate: C.basisOf(kerB.length ? kerB : [Array(n).fill(0)], { name: 'Ker(f)' }) }
         ], solutionHTML: dimsSol() + kerSol() + imSol() });
       },
+      kerDimImBase() {
+        statements.push(d.texts && d.texts.kerDimImBase || `Calculeu la dimensió de ${m('ker(f)')} i una base de ${m('Im(f)')}.`);
+        parts.push({ title: 'dim Ker(f) i base de Im(f)', fields: [
+          { type: 'num', label: m('dim Ker(f) ='), answer: n - r },
+          { type: 'vecs', key: 'BIm', n: mm, maxRows: Math.min(n, mm), label: 'Base de Im(f):', validate: C.basisOf(imB, { name: 'Im(f)' }) }
+        ], solutionHTML: dimsSol() + imSol() });
+      },
       injexh() {
         statements.push(d.texts && d.texts.injexh || `És ${m('f')} injectiva? És ${m('f')} exhaustiva? Per què?`);
         const inj = r === n, exh = r === mm;
@@ -221,7 +228,8 @@
   function generate(rng, opts) {
     rng = rng || new global.Rand.RNG();
     opts = opts || {};
-    const tpl = opts.template || rng.pick(['2026', '2024', '2020', '2026', 'm2']);
+    // Pes extra als models dels parcials que ha penjat el professor (2023, 2024, 2025 = m2).
+    const tpl = opts.template || rng.pick(['2026', '2026', '2024', '2023', 'm2', '2020']);
     if (tpl === 'm2') {
       for (let t = 0; t < 50; t++) {
         const B = [[rng.int(-2, 3), rng.nonZero(-3, 3)], [rng.chance(0.5) ? 0 : rng.int(-2, 2), rng.int(-2, 3)]];
@@ -233,8 +241,9 @@
       let n, mm, r;
       if (tpl === '2026') { n = 3; mm = 4; r = 2; }
       else if (tpl === '2024') { n = 4; mm = 3; r = 2; }
+      else if (tpl === '2023') { n = 4; mm = 4; r = rng.pick([2, 3, 3]); }
       else { n = rng.pick([3, 4]); mm = 3; r = 2; }
-      if (rng.chance(0.25) && tpl !== '2020') r = Math.min(n, mm) - (rng.chance(0.5) ? 0 : 1);
+      if (rng.chance(0.25) && tpl !== '2020' && tpl !== '2023') r = Math.min(n, mm) - (rng.chance(0.5) ? 0 : 1);
       const L = Array.from({ length: mm }, () => Array.from({ length: r }, () => rng.int(-2, 3)));
       const R = Array.from({ length: r }, () => Array.from({ length: n }, () => rng.int(-2, 2)));
       if (LA.rank(L) < r || LA.rank(R) < r) continue;
@@ -259,6 +268,14 @@
           [[1, 0, 0], [0, 1, 0], [1, 1, 1]]
         ]);
         return build({ A, parts: ['dimsBases', 'injexh', 'matBases'], Bout });
+      }
+      if (tpl === '2023') {
+        // Base d'arribada "triangular" amb ±1 a la diagonal, com al parcial: M té entrades enteres
+        const Bout = Array.from({ length: 4 }, (_, i) => Array.from({ length: 4 }, (_, j) => (j < i ? 0 : j === i ? rng.pick([1, -1]) : rng.int(-1, 1))));
+        const I4 = Array.from({ length: 4 }, (_, i) => Array.from({ length: 4 }, (_, j) => (i === j ? 1 : 0)));
+        const M = LA.matrixInBases(A.map(row => row.map(x => F(x))), Bout, I4);
+        if (M.flat().some(x => Math.abs(x.toNumber()) > 30)) continue;
+        return build({ A, parts: ['kerDimImBase', 'injexh', 'matBases'], Bout });
       }
       // 2020: vector (a, a + k, c) a la imatge
       const imB = Mat.rrefSteps(A.map(row => row.map(x => F(x)))).pivots.map(j => A.map(row => row[j]));

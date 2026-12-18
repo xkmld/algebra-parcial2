@@ -8,7 +8,7 @@
   const F = global.F, Fmt = global.Fmt, LA = global.LA, Mat = global.Mat;
   const G = global.G;
   const { m, vecHTML, matHTML, fh } = G;
-  const EV = 'Espais vectorials', AL = 'Aplicacions lineals', DG = 'Diagonalització';
+  const EV = 'Espais vectorials', AL = 'Aplicacions lineals', DG = 'Diagonalització', CX = 'Polinomis i complexos';
   const q = (topic, isTrue, statementHTML, explanationHTML) => ({ topic, isTrue, statementHTML, explanationHTML: (isTrue ? '<p><strong>CERTA.</strong> ' : '<p><strong>FALSA.</strong> ') + explanationHTML + '</p>' });
   const Rn = n => 'R<sup>' + n + '</sup>';
 
@@ -213,6 +213,57 @@
     `${m('A<sup>2</sup>v = A(λv) = λAv = λ<sup>2</sup>v')}, i per inducció ${m('A<sup>k</sup>v = λ<sup>k</sup>v')}.`));
   T.push(() => q(DG, false, `La suma de dos vectors propis de ${m('A')} és sempre un vector propi de ${m('A')}.`,
     `Si són de valors propis diferents no: amb ${m('A = diag(1, 2)')}, ${m('e<sub>1</sub> + e<sub>2</sub> = (1, 1)')} i ${m('A(1, 1) = (1, 2)')}, que no és múltiple de ${m('(1, 1)')}.`));
+
+  /* ---------- Del parcial de 2023 (penjat pel professor) ---------- */
+  T.push(rng => {
+    // n → m: exhaustiva existeix ⇔ n ≥ m; injectiva existeix ⇔ n ≤ m
+    let n = rng.int(2, 5), mm = rng.int(2, 5);
+    if (n === mm) mm = n + 1;
+    const exh = rng.chance(0.5);
+    const t = exh ? n >= mm : n <= mm;
+    const ex = exh
+      ? (t ? `${m('f(x<sub>1</sub>, …, x<sub>' + n + '</sub>) = (x<sub>1</sub>, …, x<sub>' + mm + '</sub>)')} (oblidar les últimes coordenades) és lineal i exhaustiva.` : `${m('dim Im(f) ≤ dim ' + Rn(n) + ' = ' + n + ' &lt; ' + mm)}, així que ${m('Im(f) ≠ ' + Rn(mm))}.`)
+      : (t ? `${m('f(x<sub>1</sub>, …, x<sub>' + n + '</sub>) = (x<sub>1</sub>, …, x<sub>' + n + '</sub>, 0, …, 0)')} és lineal i injectiva.` : `${m('dim Ker(f) = ' + n + ' − dim Im(f) ≥ ' + n + ' − ' + mm + ' &gt; 0')}, així que el nucli mai no és ${m('{0}')}.`);
+    return q(AL, t, `Existeix una aplicació lineal ${exh ? 'exhaustiva' : 'injectiva'} ${m('f : ' + Rn(n) + ' → ' + Rn(mm))}.`, ex);
+  });
+  T.push(rng => {
+    const v = rng.int(0, 3);
+    if (v === 0) return q(DG, false, `Tota matriu invertible ${m('A ∈ C<sup>2×2</sup>')} és diagonalitzable.`,
+      `${m('A = ' + matHTML([[1, 1], [0, 1]]))} té ${m('det A = 1 ≠ 0')} (és invertible), però l'únic valor propi és 1 (doble) i ${m('dim E<sub>1</sub> = 2 − rang' + matHTML([[0, 1], [0, 0]]) + ' = 1 &lt; 2')}. Ser invertible i diagonalitzar són coses independents.`);
+    if (v === 1) return q(DG, false, `Tota matriu diagonalitzable ${m('A ∈ R<sup>2×2</sup>')} és invertible.`,
+      `${m('A = ' + matHTML([[1, 0], [0, 0]]))} ja és diagonal i té ${m('det A = 0')}. Invertible ${m('⇔')} 0 no és valor propi, i diagonalitzar no diu res d'això.`);
+    if (v === 2) return q(DG, true, `Tota matriu ${m('A ∈ C<sup>2×2</sup>')} amb dos valors propis diferents és diagonalitzable.`,
+      `Cada valor propi té ${m('1 ≤ dim E<sub>λ</sub> ≤ m<sub>λ</sub> = 1')}, així que hi ha 2 vectors propis independents: una base de vectors propis de ${m('C<sup>2</sup>')}.`);
+    return q(DG, true, `Tota matriu ${m('A ∈ C<sup>2×2</sup>')} té almenys un valor propi.`,
+      `El polinomi característic té grau 2 i, a ${m('C')}, tot polinomi de grau ≥ 1 té arrel (teorema fonamental de l'àlgebra). A ${m('R')} seria fals: el gir ${m(matHTML([[0, -1], [1, 0]]))} no en té.`);
+  });
+  T.push(rng => {
+    // p(x) = (x − r)(x² − c) amb c real o imaginari pur
+    const r = rng.pick([-1, 1, 2, -2]);
+    const cs = [
+      { re: 0, im: 2, roots: '±(1 + i)', why: '(1 + i)<sup>2</sup> = 1 + 2i − 1 = 2i', nonreal: true },
+      { re: 0, im: -2, roots: '±(1 − i)', why: '(1 − i)<sup>2</sup> = 1 − 2i − 1 = −2i', nonreal: true },
+      { re: 0, im: 8, roots: '±(2 + 2i)', why: '(2 + 2i)<sup>2</sup> = 4 + 8i − 4 = 8i', nonreal: true },
+      { re: -4, im: 0, roots: '±2i', why: '(2i)<sup>2</sup> = −4', nonreal: true },
+      { re: 4, im: 0, roots: '±2', why: '2<sup>2</sup> = 4', nonreal: false },
+      { re: 9, im: 0, roots: '±3', why: '3<sup>2</sup> = 9', nonreal: false }
+    ];
+    const c = rng.pick(cs);
+    const term = (re, im, mon, first) => {
+      const val = re || im;
+      if (!val) return '';
+      const unit = im ? 'i' : '';
+      const a = Math.abs(val);
+      const body = (a === 1 && unit ? '' : (a === 1 && mon ? '' : String(a))) + unit + mon;
+      return first ? (val < 0 ? '−' : '') + body : (val < 0 ? ' − ' : ' + ') + body;
+    };
+    // x³ − r x² − c x + r c
+    const poly = 'x<sup>3</sup>' + term(-r, 0, 'x<sup>2</sup>') + term(-c.re, -c.im, 'x') + term(r * c.re, r * c.im, '');
+    const t = c.nonreal;
+    const cTxt = c.im ? (c.im < 0 ? '−' : '') + Math.abs(c.im) + 'i' : String(c.re).replace('-', '−');
+    return q(CX, t, `El polinomi ${m('p(x) = ' + poly)} té una arrel amb part imaginària igual a zero i dues arrels amb part imaginària no nul·la.`,
+      `Traient factor comú: ${m('p(x) = x<sup>2</sup>(x ' + (r < 0 ? '+ ' + (-r) : '− ' + r) + ') − (' + cTxt + ')(x ' + (r < 0 ? '+ ' + (-r) : '− ' + r) + ') = (x ' + (r < 0 ? '+ ' + (-r) : '− ' + r) + ')(x<sup>2</sup> − (' + cTxt + '))')}. Arrels: ${m(String(r).replace('-', '−'))} (real) i les arrels quadrades de ${m(cTxt)}, que són ${m(c.roots)} perquè ${m(c.why)}. ${t ? 'Aquestes dues tenen part imaginària no nul·la' : 'Aquestes dues també són reals: les tres arrels tenen part imaginària 0'}.`);
+  });
 
   const TEMPLATES = T;
 

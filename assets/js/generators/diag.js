@@ -402,8 +402,10 @@
   function generate(rng, opts) {
     rng = rng || new global.Rand.RNG();
     opts = opts || {};
-    const tpl = opts.template || rng.pick(['2026', '2022', '2024', '2020', 'param', 'nodiag', '2026', 'param']);
+    // Pes extra als models dels parcials que ha penjat el professor (2023, 2024, 2025 = param).
+    const tpl = opts.template || rng.pick(['2026', '2026', 'param', 'param', '2024', '2023', '2022', '2020', 'nodiag']);
     if (tpl === 'param') return generateParam(rng);
+    if (tpl === '2023') return generateTriangular(rng);
     const n = tpl === 'nodiag' && rng.chance(0.3) ? 2 : 3;
     const kind = tpl === 'nodiag' ? 'jordan' : rng.chance(0.3) ? 'repeated' : 'distinct';
     const A = randomMatrix(rng, n, kind);
@@ -420,6 +422,28 @@
     if (tpl === '2024') return build({ A, v, k, parts: ['eigvals', 'eigBasis', 'matInEB', 'powK'] });
     if (tpl === '2022') return build({ A, v, k: 100, isMatrix: true, parts: ['eigvecs', 'diagPD', 'powK'], texts: { eigvecs: `Trobeu els valors propis i vectors propis de ${m('A')}.` } });
     return build({ A, isMatrix: true, parts: ['eigvals', 'PD', 'powMatN'] });
+  }
+
+  // Plantilla 2023 (parcial penjat pel professor): A triangular 3×3, P i D, Aᵏ·v amb k gran
+  function generateTriangular(rng) {
+    for (let t = 0; t < 300; t++) {
+      const ls = rng.sample([-1, 1, 2, -2, 3], 3);
+      const A = [[ls[0], rng.int(-3, 3), rng.int(-3, 3)], [0, ls[1], rng.int(-3, 3)], [0, 0, ls[2]]];
+      if (A[0][1] === 0 && A[0][2] === 0 && A[1][2] === 0) continue;
+      const dz = LA.diagonalize(A.map(r => r.map(x => F(x))));
+      if (!dz.diag) continue;
+      const EB = eigenBasisOf(dz).vecs;
+      if (EB.some(v => v.some(x => Math.abs(x.toNumber()) > 4 || !x.isInt()))) continue;
+      const c = rng.shuffle([rng.nonZero(-2, 2), rng.nonZero(-2, 2), rng.chance(0.5) ? 0 : rng.nonZero(-1, 1)]);
+      const v = LA.combo(c, EB).map(x => x.toNumber());
+      if (v.some(x => Math.abs(x) > 6) || v.every(x => x === 0)) continue;
+      const k = rng.pick([99, 101, 75, 49]);
+      return build({
+        A, v, k, isMatrix: true, parts: ['eigvals', 'PD', 'powK'],
+        texts: { eigvals: `Calculeu tots els valors propis d'${m('A')}.`, powK: `Calculeu ${m('A<sup>' + k + '</sup> · ' + vecHTML(v) + '<sup>t</sup>')}.` }
+      });
+    }
+    return build({ A: [[1, 2, -2], [0, -1, 3], [0, 0, 2]], v: [1, 1, 0], k: 99, isMatrix: true, parts: ['eigvals', 'PD', 'powK'] });
   }
 
   function generateParam(rng) {

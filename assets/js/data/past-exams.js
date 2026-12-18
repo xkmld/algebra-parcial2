@@ -41,9 +41,9 @@
     ]
   });
 
-  /* ======================= 2024/25 ======================= */
+  /* ======================= 2024/25 (penjat pel professor) ======================= */
   EXAMS.push({
-    id: '2025', course: '2024/25', date: '16 de gener de 2025',
+    id: '2025', course: '2024/25', date: '16 de gener de 2025', teacher: true,
     exercises: [
       ex(S.build({
         gens: [[1, 2, 3, 4], [2, 3, 4, 5], [3, 4, 5, 6], [4, 5, 6, 7]], u: [-2, 0, 2, 4], parts: ['dimBase', 'extend', 'coords', 'containing'],
@@ -63,7 +63,7 @@
     ]
   });
 
-  /* ======================= 2023/24 ======================= */
+  /* ======================= 2023/24 (penjat pel professor) ======================= */
   const polyIntro = `<p>Considereu l'espai vectorial ${m('R<sub>3</sub>[x]')} de polinomis amb coeficients reals de grau com a molt 3. Aquest espai vectorial té una base canònica formada pels vectors ${m('(1, x, x<sup>2</sup>, x<sup>3</sup>)')}. Considereu els polinomis ${m('p<sub>1</sub>(x) = −2 + 4x − 8x<sup>2</sup> + 14x<sup>3</sup>')}, ${m('p<sub>2</sub>(x) = 5 − 8x + 18x<sup>2</sup> − 31x<sup>3</sup>')} i ${m('p<sub>3</sub>(x) = 2 − x + 5x<sup>2</sup> − 8x<sup>3</sup>')}.</p>`;
   const ex2024b = S.build({
     gens: [[-2, 4, -8, 14], [5, -8, 18, -31], [2, -1, 5, -8]], u: [3, -2, 8, -13], parts: ['dimBase', 'coords', 'extend'], name: 'V', field: 'R',
@@ -96,7 +96,7 @@
   });
 
   EXAMS.push({
-    id: '2024', course: '2023/24', date: '16 de gener de 2024',
+    id: '2024', course: '2023/24', date: '16 de gener de 2024', teacher: true,
     exercises: [
       ex(L.build({
         A: [[1, 1, 1, 1], [1, -2, 0, -1], [1, 7, 3, 5]], parts: ['dimsBases', 'injexh', 'matBases'], Bout: [[1, 0, 0], [1, 1, 0], [1, 1, 1]],
@@ -114,6 +114,49 @@
         `<p><strong>FALS.</strong> ${m('dim Ker(f) = 3 − 2 = 1')}: no és injectiva. Per exemple ${m('f(x, y, z) = (x, y)')} és exhaustiva però ${m('f(0, 0, 1) = (0, 0)')}.</p>`),
       tf('Una matriu real tres per tres amb només dos valors propis diferents no pot ser diagonalitzable.', false,
         `<p><strong>FALS.</strong> ${m('diag(1, 1, 2)')} té exactament dos valors propis diferents i és diagonal.</p>`)
+    ]
+  });
+
+  /* ======================= 2022/23 (penjat pel professor) ======================= */
+  const r3x = `l'espai vectorial ${m('R<sub>3</sub>[x]')} de polinomis amb coeficients reals de grau com a molt 3. Aquest espai vectorial té una base canònica formada pels vectors ${m('(1, x, x<sup>2</sup>, x<sup>3</sup>)')}`;
+  const ex2023a = S.build({
+    conds: [
+      { label: 'p(1) = p(−1)', expandHTML: 'a<sub>0</sub> + a<sub>1</sub> + a<sub>2</sub> + a<sub>3</sub> = a<sub>0</sub> − a<sub>1</sub> + a<sub>2</sub> − a<sub>3</sub>', row: [0, 1, 0, 1] },
+      { label: 'p(2) = 0', expandHTML: 'a<sub>0</sub> + 2a<sub>1</sub> + 4a<sub>2</sub> + 8a<sub>3</sub> = 0', row: [1, 2, 4, 8] }
+    ],
+    u: [-42, -5, 3, 5], parts: ['solve', 'coordsOnly'], poly: true, name: 'V', field: 'R',
+    introHTML: `<p>Considereu ${r3x}. Considereu el subespai ${m('V = {p(x) ∈ R<sub>3</sub>[x] | p(1) = p(−1) i a més p(2) = 0}')}.</p>`,
+    texts: {
+      solve: `Trobeu una base i la dimensió de ${m('V')}. (Indicació: feu servir coordenades en la base canònica anterior, en l'ordre donat.)`,
+      coordsOnly: `Trobeu les coordenades, en la base que heu trobat a l'apartat anterior, del polinomi ${m('p(x) = −42 − 5x + 3x<sup>2</sup> + 5x<sup>3</sup>')}.`
+    }
+  });
+
+  EXAMS.push({
+    id: '2023', course: '2022/23', date: '26 de gener de 2023', teacher: true,
+    exercises: [
+      ex(ex2023a, 2, 'Subespai de polinomis R₃[x] donat per condicions'),
+      ex(L.build({
+        A: [[-3, 1, -1, 0], [-1, 4, 0, 1], [-11, 11, -3, 2], [-2, -3, -1, -1]], parts: ['kerDimImBase', 'injexh', 'matBases'],
+        Bout: [[1, -1, 1, -1], [0, -1, -1, 1], [0, 0, -1, 1], [0, 0, 0, 1]],
+        introHTML: `<p>Considereu l'aplicació ${m('R')}-lineal ${m('f : R<sup>4</sup> → R<sup>4</sup>')} donada per</p>${mc('f(x, y, z, t) = (−3x + y − z, −x + 4y + t, −11x + 11y − 3z + 2t, −2x − 3y − z − t)')}`,
+        texts: { matBases: `Calculeu la matriu ${m('M(B ←<sup>f</sup> B<sub>can</sub>)')} de l'aplicació ${m('f')} en la base ${m('B<sub>can</sub>')} de sortida i la base ${m('B')} d'arribada, on ${m('B<sub>can</sub> = ((1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1))')} i ${m('B = ((1, −1, 1, −1), (0, −1, −1, 1), (0, 0, −1, 1), (0, 0, 0, 1))')}.` }
+      }), 3, 'Aplicació lineal R⁴ → R⁴'),
+      ex(D.build({
+        A: [[1, 2, -2], [0, -1, 3], [0, 0, 2]], v: [1, 1, 0], k: 99, isMatrix: true, parts: ['eigvals', 'PD', 'powK'],
+        texts: { eigvals: `Calculeu tots els valors propis d'${m('A')}.`, powK: `Calculeu ${m('A<sup>99</sup> · (1, 1, 0)<sup>t</sup>')}.` }
+      }), 3, 'Diagonalització i A⁹⁹v')
+    ],
+    note: `L'aplicació lineal és <strong>la mateixa</strong> que la del parcial de 2021/22, ara amb una altra base d'arribada: el professor reaprofita enunciats.`,
+    theoryTitle: 'Teoria (2 punts)',
+    theory: [
+      tf(`El polinomi ${m('p(x) = x<sup>3</sup> + x<sup>2</sup> − 2ix − 2i')} té una arrel amb part imaginària igual a zero i dues arrels amb part imaginària no nul·la.`, true,
+        `<p><strong>CERT.</strong> Traient factor comú: ${m('p(x) = x<sup>2</sup>(x + 1) − 2i(x + 1) = (x + 1)(x<sup>2</sup> − 2i)')}. Arrels: ${m('−1')} (real) i les arrels quadrades de ${m('2i')}, que són ${m('±(1 + i)')} perquè ${m('(1 + i)<sup>2</sup> = 1 + 2i − 1 = 2i')}. Aquestes dues tenen part imaginària ${m('±1 ≠ 0')}.</p>
+         <p class="muted">És contingut de nombres complexos (primer parcial): la teoria del segon parcial també en pot preguntar.</p>`),
+      tf(`Existeix una aplicació lineal exhaustiva ${m('f : R<sup>3</sup> → R<sup>4</sup>')}.`, false,
+        `<p><strong>FALS.</strong> ${m('dim Im(f) = 3 − dim Ker(f) ≤ 3 &lt; 4 = dim R<sup>4</sup>')}, així que ${m('Im(f) ≠ R<sup>4</sup>')}.</p>`),
+      tf(`Tota matriu invertible ${m('A ∈ C<sup>2×2</sup>')} és diagonalitzable.`, false,
+        `<p><strong>FALS.</strong> ${m('A = ' + matHTML([[1, 1], [0, 1]]))} és invertible (${m('det A = 1')}), però l'únic valor propi és 1 (doble) i ${m('dim E<sub>1</sub> = 2 − rang' + matHTML([[0, 1], [0, 0]]) + ' = 1 &lt; 2')}: no diagonalitza.</p>`)
     ]
   });
 

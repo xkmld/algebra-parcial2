@@ -85,7 +85,7 @@
           <div class="eyebrow">El patró</div>
           <h2>Sempre cau el mateix, amb números diferents</h2>
         </div>
-        <p>Hem analitzat els segons parcials de 2020, 2022, 2024, 2025 i 2026. Des del 2025 l'estructura és fixa: un subespai, una aplicació lineal, una diagonalització i tres afirmacions de teoria. El generador et dona infinits exàmens equivalents.</p>
+        <p>Hem analitzat els segons parcials de 2020, 2022, 2023, 2024, 2025 i 2026 (els de 2023, 2024 i 2025 els ha penjat el mateix professor). Des del 2025 l'estructura és fixa: un subespai, una aplicació lineal, una diagonalització i tres afirmacions de teoria. El generador et dona infinits exàmens equivalents.</p>
       </div>
 
       <div class="pattern-grid">
@@ -96,6 +96,7 @@
             <li>Dimensió i base de <span class="math">F = ⟨v<sub>1</sub>, …, v<sub>k</sub>⟩</span>.</li>
             <li>Equacions implícites o ampliar a base.</li>
             <li>Comprovar que <span class="math">u ∈ F</span> (amb paràmetre) i coordenades.</li>
+            <li>O bé polinomis de <span class="math">R<sub>3</sub>[x]</span>, generats o donats per condicions com <span class="math">p(1) = p(−1)</span>.</li>
           </ul>
           <button class="link-btn" data-go="generador" data-topic="subespais">Practicar aquest bloc →</button>
         </article>
@@ -105,7 +106,7 @@
           <ul>
             <li>Dimensió i base del nucli i de la imatge.</li>
             <li>Injectiva? Exhaustiva? Per què?</li>
-            <li>Ampliar la base de la imatge, matriu en altres bases, <span class="math">AB − BA</span>.</li>
+            <li>Ampliar la base de la imatge, matriu <span class="math">M(B ← B<sub>can</sub>)</span>, <span class="math">AB − BA</span>.</li>
           </ul>
           <button class="link-btn" data-go="generador" data-topic="aplicacions">Practicar aquest bloc →</button>
         </article>
@@ -115,7 +116,7 @@
           <ul>
             <li>Polinomi característic i valors propis.</li>
             <li>Base de vectors propis, <span class="math">P</span> i <span class="math">D</span>, i casos amb paràmetre.</li>
-            <li>Potències: <span class="math">f<sup>27</sup>(v)</span>, <span class="math">f<sup>n</sup>(v)</span>, <span class="math">A<sup>n</sup></span>.</li>
+            <li>Potències: <span class="math">A<sup>99</sup>v</span>, <span class="math">f<sup>27</sup>(v)</span>, <span class="math">f<sup>n</sup>(v)</span>, <span class="math">A<sup>n</sup></span>.</li>
           </ul>
           <button class="link-btn" data-go="generador" data-topic="diagonalitzacio">Practicar aquest bloc →</button>
         </article>
@@ -165,7 +166,7 @@
         <div>
           <div class="eyebrow">Què estudiar primer</div>
           <h1>El 100% imprescindible</h1>
-          <p>No tot val el mateix. Això és el que t'ha de sortir bé segur, ordenat per la freqüència real amb què apareix als 5 segons parcials que tenim (2020, 2022, 2024, 2025 i 2026).</p>
+          <p>No tot val el mateix. Això és el que t'ha de sortir bé segur, ordenat per la freqüència real amb què apareix als 6 segons parcials que tenim (2020, 2022, 2023, 2024, 2025 i 2026). Els marcats amb ★ (2023, 2024 i 2025) els ha penjat el professor mateix.</p>
         </div>
         <button class="btn primary" data-go="generador" data-topic="diagonalitzacio">Practica ara</button>
       </div>
@@ -185,24 +186,37 @@
         <thead><tr><th>Curs</th><th>Subespai</th><th>Aplicació lineal</th><th>Diagonalització</th><th>Potència</th><th>Paràmetre</th><th>Teoria</th></tr></thead>
         <tbody>
           <tr><td>2025/26</td><td>base, equacions, u amb <em>a</em> + coord.</td><td>R³→R⁴: dims, bases, ampliar Im, inj/exh</td><td>3×3, vaps diferents, base de veps</td><td>f²⁷(v)</td><td>sí (subespai)</td><td>3 · 1 pt</td></tr>
-          <tr><td>2024/25</td><td>base, ampliar, coord., Steinitz</td><td>M₂ₓ₂: f(A) = AB − BA</td><td>3×3 amb paràmetre <em>a</em></td><td>fⁿ(v)</td><td>sí (diag.)</td><td>3 · 1 pt</td></tr>
-          <tr><td>2023/24</td><td>polinomis R₃[x]: base, coord., ampliar</td><td>R⁴→R³: bases, inj/exh, M(B ← B<sub>can</sub>)</td><td>3×3, base de veps, matriu</td><td>f⁴⁷(v), xₙ/yₙ</td><td>no</td><td>3 · 2 pts</td></tr>
+          <tr class="teacher-row"><td>2024/25 ★</td><td>base, ampliar, coord., Steinitz</td><td>M₂ₓ₂: f(A) = AB − BA</td><td>3×3 amb paràmetre <em>a</em></td><td>fⁿ(v)</td><td>sí (diag.)</td><td>3 · 1 pt</td></tr>
+          <tr class="teacher-row"><td>2023/24 ★</td><td>polinomis R₃[x]: base, coord., ampliar</td><td>R⁴→R³: bases, inj/exh, M(B ← B<sub>can</sub>)</td><td>3×3, base de veps, matriu</td><td>f⁴⁷(v), xₙ/yₙ</td><td>no</td><td>3 · 2 pts</td></tr>
+          <tr class="teacher-row"><td>2022/23 ★</td><td>polinomis R₃[x] per condicions: base, coord.</td><td>R⁴→R⁴: dim Ker, base Im, inj/exh, M(B ← B<sub>can</sub>)</td><td>3×3 triangular, P i D</td><td>A⁹⁹v</td><td>no</td><td>3 · 2 pts</td></tr>
           <tr><td>2021/22</td><td>dim amb paràmetre, coordenades</td><td>R⁴→R⁴: bases, inj/exh, M(B ← B)</td><td>3×3 simètrica, P i D</td><td>A¹⁰⁰v</td><td>sí (subespai)</td><td>3 · 2 pts</td></tr>
           <tr><td>2019/20</td><td>base de R², canvi de base</td><td>R⁴→R³: Ker, Im, (a, a+2, 0) ∈ Im</td><td>3×3, P i D</td><td>Aᵐ</td><td>sí (imatge)</td><td>3 · 2 pts</td></tr>
         </tbody>
       </table></div>
+      <div class="tip wide predict-box teacher-box">
+        <strong>★ Els tres parcials que ha penjat el professor (2023, 2024, 2025)</strong>
+        <ul>
+          <li><strong>Polinomis de R₃[x]</strong> a 2 de 3 (2023 i 2024): passa a coordenades en (1, x, x², x³) i és un exercici de K⁴. El 2023 el subespai es donava per <strong>condicions</strong> (p(1) = p(−1), p(2) = 0): resol el sistema homogeni.</li>
+          <li><strong>Matriu M(B ← B<sub>can</sub>)</strong> amb una base d'arribada a 2 de 3 (2023 i 2024).</li>
+          <li><strong>Potència aplicada a un vector</strong> a 3 de 3: A⁹⁹·v, f⁴⁷(v), fⁿ(v). Coordenades en la base de vectors propis i llestos.</li>
+          <li><strong>Injectiva / exhaustiva</strong> a 3 de 3.</li>
+          <li>El professor <strong>reaprofita enunciats</strong>: l'aplicació lineal de 2023 és exactament la de 2022, amb una altra base. Fes els exàmens reals sencers.</li>
+          <li>La teoria pot tocar altres temes: el 2023 hi havia un polinomi amb coeficients complexos (contingut del primer parcial) i el 2025 un exercici a Z₂.</li>
+        </ul>
+      </div>
       <div class="tip wide predict-box">
         <strong>📈 Predicció per al 2027, basada en el que s'ha repetit:</strong>
         <ul>
-          <li>Diagonalització amb una potència al final: <strong>5/5 anys</strong>. És l'exercici més segur de l'examen.</li>
-          <li>Nucli i imatge (dimensió i base): <strong>5/5</strong>. Injectiva/exhaustiva: <strong>4/5</strong>.</li>
-          <li>Coordenades d'un vector en una base: <strong>5/5</strong> (al subespai o a la diagonalització).</li>
-          <li>Un paràmetre en algun lloc: <strong>4/5</strong>. Practica el cas de 2025 (diagonalitza segons <em>a</em>) i el de 2026 (<em>a</em> perquè u ∈ F).</li>
+          <li>Diagonalització amb una potència al final: <strong>6/6 anys</strong>. És l'exercici més segur de l'examen.</li>
+          <li>Nucli i imatge (dimensió i base): <strong>6/6</strong>. Injectiva/exhaustiva: <strong>5/6</strong>.</li>
+          <li>Coordenades d'un vector en una base: <strong>6/6</strong> (al subespai o a la diagonalització).</li>
+          <li>Un paràmetre en algun lloc: <strong>4/6</strong>. Practica el cas de 2025 (diagonalitza segons <em>a</em>) i el de 2026 (<em>a</em> perquè u ∈ F).</li>
+          <li>Matriu en altres bases: <strong>3/6</strong>, i 2 dels 3 parcials del professor.</li>
           <li>Des de 2025 la teoria val només 1 punt (3 afirmacions): no hi perdis més de 20 minuts.</li>
         </ul>
       </div>
 
-      <div class="tier-head tier-s"><span class="tag red">Nivell S</span><h2>Surt cada any, sense excepció</h2><span class="tier-freq">5/5 anys</span></div>
+      <div class="tier-head tier-s"><span class="tag red">Nivell S</span><h2>Surt cada any, sense excepció</h2><span class="tier-freq">6/6 anys</span></div>
       <div class="tier-grid tier-s">
         <div class="mini-card" data-skill="polinomi"><strong>Polinomi característic i valors propis</strong><p>Determinant de A − xI 3×3 sense calculadora, desenvolupant per la fila amb zeros, i factoritzar amb Ruffini.</p></div>
         <div class="mini-card" data-skill="vectors-propis"><strong>Vectors propis i base de vectors propis</strong><p>Ker(A − λI) per a cada λ. Comprova sempre Av = λv.</p></div>
@@ -213,20 +227,22 @@
         <div class="mini-card" data-skill="justificar-tf"><strong>Justificar cada cert/fals</strong><p>Argument curt o contraexemple concret. Sense justificació no puntua.</p></div>
       </div>
 
-      <div class="tier-head tier-a"><span class="tag amber">Nivell A</span><h2>Molt freqüent</h2><span class="tier-freq">3–4/5 anys</span></div>
+      <div class="tier-head tier-a"><span class="tag amber">Nivell A</span><h2>Molt freqüent</h2><span class="tier-freq">3–5/6 anys</span></div>
       <div class="tier-grid tier-a">
-        <div class="mini-card" data-skill="inj-exh"><strong>Injectiva i exhaustiva</strong><p>Injectiva ⇔ Ker = {0}; exhaustiva ⇔ rang = dim d'arribada. 2022, 2024, 2025, 2026.</p></div>
+        <div class="mini-card" data-skill="inj-exh"><strong>Injectiva i exhaustiva</strong><p>Injectiva ⇔ Ker = {0}; exhaustiva ⇔ rang = dim d'arribada. 2022, 2023 ★, 2024 ★, 2025 ★, 2026.</p></div>
         <div class="mini-card" data-skill="parametre"><strong>Paràmetres</strong><p>Diagonalitza segons a (2025), u ∈ F segons a (2026), dim V segons a (2022), vector a la imatge (2020).</p></div>
         <div class="mini-card" data-skill="criteri"><strong>Decidir si diagonalitza; P i D</strong><p>Per a cada valor propi repetit, dim Eλ = mλ? P amb vectors propis en columnes, D en el mateix ordre.</p></div>
         <div class="mini-card" data-skill="ampliar"><strong>Ampliar a una base</strong><p>Afegir vectors canònics a les columnes sense pivot. 2024, 2025, 2026.</p></div>
+        <div class="mini-card" data-skill="matriu-bases"><strong>Matriu en altres bases</strong><p>M(B ← B<sub>can</sub>): columna j = coordenades en B de f(e<sub>j</sub>). 2022, 2023 ★ i 2024 ★.</p></div>
         <div class="mini-card" data-skill="equacions"><strong>Equacions implícites d'un subespai</strong><p>n − dim F equacions. Va sortir el 2026, el parcial més recent.</p></div>
       </div>
 
-      <div class="tier-head tier-b"><span class="tag blue">Nivell B</span><h2>Pot sortir: val la pena repassar-ho</h2><span class="tier-freq">1–2/5 anys</span></div>
+      <div class="tier-head tier-b"><span class="tag blue">Nivell B</span><h2>Pot sortir: val la pena repassar-ho</h2><span class="tier-freq">1–2/6 anys</span></div>
       <div class="tier-grid tier-b">
-        <div class="mini-card" data-skill="matriu-bases"><strong>Matriu en altres bases</strong><p>M(B′ ← B): coordenades en B′ de les imatges. 2022 i 2024.</p></div>
-        <div class="mini-card" data-skill="espais-raros"><strong>Polinomis i matrius com a vectors</strong><p>R₃[x] (2024), f(A) = AB − BA (2025). Passa a coordenades i és el mateix.</p></div>
+        <div class="mini-card" data-skill="espais-raros"><strong>Polinomis i matrius com a vectors</strong><p>R₃[x] (2023 ★ i 2024 ★), f(A) = AB − BA (2025 ★). Passa a coordenades i és el mateix.</p></div>
         <div class="mini-card" data-skill="steinitz"><strong>Base que contingui u (Steinitz)</strong><p>Substitueix un vector amb coeficient no nul per u. 2025.</p></div>
+        <div class="mini-card" data-skill="condicions"><strong>Subespai donat per condicions</strong><p>{p ∈ R₃[x] | p(1) = p(−1), p(2) = 0}: cada condició és una equació; la base surt del sistema homogeni. 2023 ★.</p></div>
+        <div class="mini-card" data-skill="complexos-tf"><strong>Complexos a la teoria</strong><p>Arrels d'un polinomi amb coeficients complexos: treu factor comú i fes arrels quadrades. 2023 ★.</p></div>
         <div class="mini-card" data-skill="paritat"><strong>Paritat i (−1)ⁿ</strong><p>xₙ/yₙ amb n parell o senar (2024).</p></div>
       </div>
 
@@ -251,7 +267,7 @@
         <div><span class="time">Dia 2</span><div><strong>Potències i paràmetres.</strong> Cinc exercicis al <a href="#generador/diagonalitzacio" data-view-link="generador" data-topic="diagonalitzacio">Generador → Diagonalització</a> (modes fᵏ(v) i paràmetre).</div></div>
         <div><span class="time">Dia 3</span><div><strong>Aplicacions lineals.</strong> Nucli, imatge, inj/exh i matriu en bases al <a href="#generador/aplicacions" data-view-link="generador" data-topic="aplicacions">Generador → Aplicacions</a>.</div></div>
         <div><span class="time">Dia 4</span><div><strong>Subespais.</strong> Base, equacions, ampliar, coordenades al <a href="#generador/subespais" data-view-link="generador" data-topic="subespais">Generador → Subespais</a>. Teoria cert/fals.</div></div>
-        <div><span class="time">Dia 5</span><div><strong>Exàmens reals</strong> de 2025 i 2026 a <a href="#anteriors" data-view-link="anteriors">Exàmens reals</a>, cronometrant-te.</div></div>
+        <div><span class="time">Dia 5</span><div><strong>Exàmens reals</strong>: els tres del professor (★ 2023, 2024 i 2025) i el de 2026 a <a href="#anteriors" data-view-link="anteriors">Exàmens reals</a>, cronometrant-te.</div></div>
         <div><span class="time">Dia 6</span><div><strong>Dos parcials complets</strong> de 150 minuts a <a href="#examen" data-view-link="examen">Parcial</a>. Repassa només el que has fallat.</div></div>
       </div>
       <div class="tip wide"><strong>Última cosa:</strong> escriu els passos intermedis i les comprovacions. Encara que un valor propi et surti malament, el mètode compta. Repassa també l'<a href="#teoria/estrategia" data-view-link="teoria" data-theory="estrategia">estratègia de temps</a>.</div>
@@ -311,7 +327,7 @@
         <div>
           <div class="eyebrow">Generador automàtic</div>
           <h1>Un exercici nou cada vegada</h1>
-          <p>Tria un bloc, resol cada apartat i escriu la resposta: et diem si és correcta. Les bases, P i les equacions es comproven per definició, així que val qualsevol resposta correcta, no només la nostra.</p>
+          <p>Tria un bloc, resol cada apartat i escriu la resposta: et diem si és correcta. Les bases, P i les equacions es comproven per definició, així que val qualsevol resposta correcta, no només la nostra. Cada exercici té una <strong>seed</strong>: desa-la o copia-la i el podràs tornar a obrir idèntic.</p>
         </div>
         <div class="page-head-actions">
           <span class="progress-pill">Encerts: <strong data-progress>0</strong> apartats · <strong data-progress="pct">—</strong></span>
@@ -328,6 +344,27 @@
 
       <div class="gen-toolbar" id="gen-toolbar">
         <div class="mode-group" id="gen-modes"></div>
+      </div>
+
+      <div class="seed-bar" id="gen-seed-bar">
+        <div class="seed-row">
+          <div class="seed-current">
+            <span class="seed-label" title="Amb aquest codi pots tornar a obrir exactament aquest exercici">Seed</span>
+            <code class="seed-code" id="gen-seed-code">—</code>
+            <button type="button" class="btn tiny ghost" data-seed-action="copy" data-scope="gen">Copia el codi</button>
+            <button type="button" class="btn tiny ghost" data-seed-action="link" data-scope="gen">Copia l'enllaç</button>
+            <button type="button" class="btn tiny seed-save" data-seed-action="save" data-scope="gen">☆ Desa</button>
+          </div>
+          <form class="seed-load" data-scope="gen" autocomplete="off">
+            <input class="seed-input" type="text" spellcheck="false" placeholder="D-2026-0K3F9QZ" aria-label="Codi d'exercici">
+            <button type="submit" class="btn tiny primary">Obre</button>
+          </form>
+        </div>
+        <div class="seed-msg" id="gen-seed-msg" hidden></div>
+        <details class="seed-saved">
+          <summary>Exercicis desats (<span class="seed-saved-count">0</span>)</summary>
+          <ul class="seed-saved-list"></ul>
+        </details>
       </div>
 
       <div class="gen-panel" id="generator-exercise">
@@ -401,6 +438,26 @@
           <button class="btn primary" id="btn-deliver-exam">Entrega i corregeix</button>
         </div>
       </div>
+      <div class="seed-bar" id="exam-seed-bar">
+        <div class="seed-row">
+          <div class="seed-current">
+            <span class="seed-label" title="Amb aquest codi pots tornar a obrir exactament aquest parcial">Seed</span>
+            <code class="seed-code" id="exam-seed-code">—</code>
+            <button type="button" class="btn tiny ghost" data-seed-action="copy" data-scope="exam">Copia el codi</button>
+            <button type="button" class="btn tiny ghost" data-seed-action="link" data-scope="exam">Copia l'enllaç</button>
+            <button type="button" class="btn tiny seed-save" data-seed-action="save" data-scope="exam">☆ Desa</button>
+          </div>
+          <form class="seed-load" data-scope="exam" autocomplete="off">
+            <input class="seed-input" type="text" spellcheck="false" placeholder="P-0K3F9QZ" aria-label="Codi d'exercici">
+            <button type="submit" class="btn tiny primary">Obre</button>
+          </form>
+        </div>
+        <div class="seed-msg" id="exam-seed-msg" hidden></div>
+        <details class="seed-saved">
+          <summary>Exercicis desats (<span class="seed-saved-count">0</span>)</summary>
+          <ul class="seed-saved-list"></ul>
+        </details>
+      </div>
       <div class="exam-grade" id="exam-grade" hidden></div>
       <div class="exam-paper" id="exam-paper"></div>
       <div class="exam-solutions" id="exam-solutions" hidden></div>
@@ -412,7 +469,7 @@
         <div>
           <div class="eyebrow">Arxiu</div>
           <h1>Segons parcials reals</h1>
-          <p>Els enunciats originals de 2020, 2022, 2024, 2025 i 2026, amb camps de resposta i la solució de cada apartat calculada amb aritmètica exacta.</p>
+          <p>Els enunciats originals de 2020, 2022, 2023, 2024, 2025 i 2026, amb camps de resposta i la solució de cada apartat calculada amb aritmètica exacta.</p>
         </div>
         <button class="btn primary" data-go="examen">Fes un simulacre</button>
       </div>
@@ -517,6 +574,7 @@
   <script src="assets/js/generators/diag.js"></script>
   <script src="assets/js/generators/theory.js"></script>
   <script src="assets/js/generators/exam.js"></script>
+  <script src="assets/js/generators/seeds.js"></script>
   <script src="assets/js/data/past-exams.js"></script>
   <script src="assets/js/data/dossier.js"></script>
   <script src="assets/js/ui/theory-content.js"></script>

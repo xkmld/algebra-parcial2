@@ -22,6 +22,7 @@
           <div class="formula"><span class="formula-title">${m('Z<sub>2</sub><sup>n</sup>')}</span><span class="math">2<sup>n</sup> vectors</span><p>Aquí ${m('1 + 1 = 0')}.</p></div>
         </div>
         <div class="tip"><strong>Truc clau:</strong> si l'exercici és de polinomis o de matrius, passa a <strong>coordenades</strong> en la base canònica i treballa a ${m('K<sup>n</sup>')}. L'examen de 2024 ho deia explícitament.</div>
+        <div class="note"><strong>Subespai donat per condicions</strong> (parcial de 2023 ★): ${m('V = {p ∈ R<sub>3</sub>[x] | p(1) = p(−1), p(2) = 0}')}. Escriu ${m('p = a<sub>0</sub> + a<sub>1</sub>x + a<sub>2</sub>x<sup>2</sup> + a<sub>3</sub>x<sup>3</sup>')}; cada condició és una equació lineal homogènia (${m('p(1) = p(−1) ⇔ a<sub>1</sub> + a<sub>3</sub> = 0')}, ${m('p(2) = 0 ⇔ a<sub>0</sub> + 2a<sub>1</sub> + 4a<sub>2</sub> + 8a<sub>3</sub> = 0')}). La base de ${m('V')} és la base de solucions del sistema: ${m('(−4 + x<sup>2</sup>, −6 − x + x<sup>3</sup>)')}, i ${m('dim V = 4 − 2 = 2')}.</div>
 
         <h3>2. Subespais</h3>
         <p>${m('F ⊂ E')} és subespai si és no buit i és tancat per combinacions lineals: ${m('u, v ∈ F ⇒ αu + βv ∈ F')}. Sempre conté el ${m('0')}.</p>

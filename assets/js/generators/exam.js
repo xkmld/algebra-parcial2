@@ -10,7 +10,7 @@
     rng = rng || new global.Rand.RNG();
     const sub = global.SubspaceEx.generate(rng);
     const lin = global.LinMapEx.generate(rng);
-    const diag = global.DiagEx.generate(rng, { template: rng.pick(['2026', '2024', 'param', '2022', '2026', 'param']) });
+    const diag = global.DiagEx.generate(rng, { template: rng.pick(['2026', '2026', 'param', 'param', '2024', '2023']) });
     const theory = global.TheoryGen.generateSet(3, rng);
     const blocks = [
       { key: 'sub', ex: sub, pts: 3 },
@@ -45,7 +45,7 @@
           </div>
         </div>
         <div class="exam-title">SEGON PARCIAL</div>
-        <div class="exam-sub">Preguntes generades automàticament · mateix patró que els parcials de 2024, 2025 i 2026</div>
+        <div class="exam-sub">Preguntes generades automàticament · mateix patró que els parcials de 2023 a 2026</div>
         <div class="student-fields">
           <span>Nom i cognoms: ______________________________</span>
           <span>NIU: ____________________</span>
