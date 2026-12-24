@@ -20,44 +20,63 @@
   }
   const trace = A => A.reduce((s, r, i) => s.add(F(r[i])), F(0));
 
-  // Solució del polinomi característic (reutilitzable).
+  const flatRoots = eig => eig.flatMap(e => Array(e.alg).fill(F(e.value)));
+  const shiftName = l => { l = F(l); if (l.isZero()) return 'A'; const a = l.abs(); return 'A ' + (l.n < 0 ? '+ ' : '− ') + (a.isOne() ? '' : fh(a)) + 'I'; };
+  // Base de cada E_λ amb la incògnita lliure positiva (com quan fas "prenent z = 1")
+  function normalizeEigBases(A, dz) {
+    dz.eig.forEach(e => {
+      const fr = LA.kernel(LA.shift(A, e.value)).free;
+      e.basis = e.basis.map((b, k) => (F(b[fr[k]]).n < 0 ? b.map(x => F(x).neg()) : b));
+    });
+    return dz;
+  }
+
+  // Solució del polinomi característic (reutilitzable), redactada com a classe:
+  // desenvolupament per la fila/columna amb més zeros, Ruffini i comprovació tr/det.
   function polySolution(A, dz, v) {
     v = v || 'x';
     const n = A.length;
-    const cp = dz.poly; // det(xI − A)
-    const dAx = G.detAminusX(cp);
     const eig = dz.eig;
-    const short = n === 3
-      ? `<div class="tip"><strong>Comprovació ràpida (3×3):</strong> ${m('det(xI − A) = x<sup>3</sup> − tr(A)x<sup>2</sup> + tr<sub>2</sub>(A)x − det(A)')}, amb ${m('tr(A) = ' + fh(trace(A)))}, ${m('tr<sub>2</sub>(A) = ' + fh(tr2(A)))} (suma dels menors principals 2×2) i ${m('det(A) = ' + fh(Mat.det(A)))}.</div>`
-      : `<div class="tip"><strong>Drecera 2×2:</strong> ${m('det(xI − A) = x<sup>2</sup> − tr(A)x + det(A)')} amb ${m('tr(A) = ' + fh(trace(A)))} i ${m('det(A) = ' + fh(Mat.det(A)))}.</div>`;
-    const roots = eig.map(e => e.value);
     const rest = dz.rest && dz.rest.length > 1 ? dz.rest : null;
+    const cp = G.charPolyHTML(A, eig, v);
+    const roots = flatRoots(eig);
+    const sum = roots.reduce((s, r) => s.add(r), F(0)), prod = roots.reduce((s, r) => s.mul(r), F(1));
+    const check = roots.length === n
+      ? `<p class="sol-check">Comprovació: la suma dels valors propis (comptant multiplicitats) és ${m(roots.map(r => (r.n < 0 ? '(' + fh(r) + ')' : fh(r))).join(' + ') + ' = ' + fh(sum))} ${m('= tr A')} ✓, i el producte és ${m(fh(prod) + ' = det A')} ✓.</p>`
+      : '';
     return `
-      <p>Restem ${m(v)} a la diagonal i calculem el determinant (desenvolupant per la fila o columna amb més zeros):</p>
-      ${mc('p(' + v + ') = det(A − ' + v + 'I) = ' + G.detBarsHTML(G.AminusX(A, v)) + ' = ' + G.polyHTML(dAx, v))}
-      ${short}
-      <p>Busquem arrels enteres entre els divisors del terme independent ${m(fh(cp[cp.length - 1]))}${roots.length ? ' i fem Ruffini: ' + roots.map(r => m(v + ' = ' + fh(r))).join(', ') + (roots.length > 1 ? ' són arrels' : ' és arrel') : ''}.</p>
-      <p class="answer">${m('p(' + v + ') = ' + G.factoredCharPoly(eig, n, rest, v))}</p>
-      <p>${eig.length ? 'Valors propis: ' + eig.map(e => m('λ = ' + fh(e.value)) + ' (multiplicitat algebraica ' + e.alg + ')').join(', ') + '.' : 'No té valors propis racionals.'}${rest ? ' El factor ' + m(G.polyHTML(rest, v)) + ' no té arrels reals.' : ''}</p>`;
+      ${cp.html}
+      <p class="answer">${m('p<sub>A</sub>(' + v + ') = ' + G.factoredCharPoly(eig, n, rest, v))}</p>
+      <p>${eig.length ? 'Per tant, els valors propis són ' + eig.map((e, i) => m('λ<sub>' + (i + 1) + '</sub> = ' + fh(e.value)) + ' (multiplicitat algebraica ' + e.alg + ')').join(', ') + '.' : 'No té valors propis racionals.'}${rest ? ' El factor ' + m(G.polyHTML(rest, v)) + ' no té arrels reals.' : ''}</p>
+      ${check}`;
   }
 
-  function eigSolution(A, e, v) {
-    const B = LA.shift(A, e.value);
-    const J = Mat.rref(B);
-    const eqs = J.filter(r => !LA.isZeroVec(r));
-    const vars = G.VARS.slice(0, A.length);
+  // Subespai propi E_λ = Ker(A − λI) redactat: esglaonar, rang, substitució enrere, base i comprovació.
+  function eigSolution(A, e) {
+    const n = A.length;
+    const lam = F(e.value);
+    const B = LA.shift(A, lam);
+    const nm = shiftName(lam);
+    const K = G.kernelHTML(B, G.VARS.slice(0, n), { chosen: e.basis });
+    const rk = n - e.geo;
+    const allMult = rk === 1 && n > 2 ? `<p>Observem que totes les files de ${m(nm)} són múltiples les unes de les altres (rang 1): ${m('E<sub>' + fh(lam) + '</sub>')} és el conjunt de solucions d'una sola equació.</p>` : '';
     return `
-      <p><strong>λ = ${fh(e.value)}:</strong> ${m('A − ' + (F(e.value).n < 0 ? '(' + fh(e.value) + ')' : fh(e.value)) + 'I = ' + matHTML(B))} ~ ${m(matHTML(J))}, de rang ${A.length - e.geo}.
-      Equacions: ${eqs.map(r => m(G.linForm(r, vars) + ' = 0')).join(', ')}.</p>
-      <p class="answer">${m('E<sub>' + fh(e.value) + '</sub> = ⟨' + vecsHTML(e.basis) + '⟩')}, &nbsp; ${m('dim E<sub>' + fh(e.value) + '</sub> = ' + A.length + ' − ' + (A.length - e.geo) + ' = ' + e.geo)}</p>`;
+      <p><strong>${m('λ = ' + fh(lam))}</strong> (multiplicitat algebraica ${e.alg}): ${m('E<sub>' + fh(lam) + '</sub> = Ker(' + nm + ')')}. Esglaonem ${m(nm)}:</p>
+      ${allMult}
+      ${K.html}
+      <p class="answer">${m('E<sub>' + fh(lam) + '</sub> = ⟨' + vecsHTML(e.basis) + '⟩')}, &nbsp; ${m('dim E<sub>' + fh(lam) + '</sub> = ' + n + ' − rang(' + nm + ') = ' + n + ' − ' + rk + ' = ' + e.geo)}</p>
+      <p class="sol-check">Comprovació: ${e.basis.map(b => m('A' + vecHTML(b) + ' = ' + vecHTML(Mat.mulVec(A, b)) + ' = ' + (lam.n < 0 ? '(' + fh(lam) + ')' : fh(lam)) + '·' + vecHTML(b))).join('; ')} ✓</p>`;
   }
 
   function criterionHTML(dz, n) {
     if (!dz.splits) return `<p>El polinomi no descompon totalment a ${m('R')} (la suma de multiplicitats algebraiques és menor que ${n}), per tant <strong>no diagonalitza</strong> a ${m('R')}.</p>`;
-    const rows = dz.eig.map(e => `<li>${m('λ = ' + fh(e.value))}: ${m('m = ' + e.alg)}, ${m('g = ' + e.geo)} ${e.alg === e.geo ? '✓' : '✗'}</li>`).join('');
-    return `<p>Criteri: diagonalitza ${m('⇔')} el polinomi descompon totalment i, per a cada valor propi, ${m('dim E<sub>λ</sub> = m<sub>λ</sub>')} (sempre ${m('1 ≤ g ≤ m')}, així que només cal mirar els valors propis repetits).</p>
-      <ul>${rows}</ul>
-      <p class="answer">${dz.diag ? 'Sí que diagonalitza' : 'NO diagonalitza'}${dz.eig.length === n && dz.diag ? ' (té ' + n + ' valors propis diferents: diagonalitza segur)' : ''}.</p>`;
+    const rep = dz.eig.filter(e => e.alg > 1);
+    const intro = rep.length
+      ? `<p>Per a cada valor propi ${m('1 ≤ dim E<sub>λ</sub> ≤ m<sub>λ</sub>')}, així que els valors propis simples ja compleixen ${m('dim E<sub>λ</sub> = m<sub>λ</sub> = 1')}. Només cal mirar ${rep.map(e => m('λ = ' + fh(e.value)) + ' (m = ' + e.alg + ')').join(' i ')}: si la dimensió del seu subespai propi és ${rep.map(e => e.alg).join(' i ')}, diagonalitza; si és més petita, ja podem afirmar que no diagonalitza.</p>`
+      : `<p>Té ${n} valors propis diferents: cada subespai propi té dimensió 1 i, ajuntant un vector propi de cada, tenim ${n} vectors linealment independents. Per tant diagonalitza.</p>`;
+    const rows = dz.eig.map(e => `<li>${m('λ = ' + fh(e.value))}: multiplicitat algebraica ${m('m = ' + e.alg)}, ${m('dim E<sub>' + fh(e.value) + '</sub> = ' + e.geo)} ${e.alg === e.geo ? '✓' : '✗'}</li>`).join('');
+    return `${intro}<ul>${rows}</ul>
+      <p class="answer">${dz.diag ? 'Sí que diagonalitza' : 'NO diagonalitza'}${dz.diag ? ': existeix una base de ' + m('R<sup>' + n + '</sup>') + ' formada per vectors propis.' : ': no hi ha prou vectors propis independents per formar una base.'}</p>`;
   }
 
   function eigenBasisOf(dz) {
@@ -82,7 +101,7 @@
     const n = A.length;
     const K = d.field || 'R';
     const vars = d.vars || G.VARS.slice(0, n);
-    const dz = LA.diagonalize(A);
+    const dz = normalizeEigBases(A, LA.diagonalize(A));
     const { vecs: EB, vals } = eigenBasisOf(dz);
     const parts = [], statements = [];
     const v = d.v ? d.v.map(x => F(x)) : null;
@@ -90,31 +109,34 @@
     const isMatrix = !!d.isMatrix;
     const obj = isMatrix ? 'A' : name;
 
+    // Com el professor: primer el valor propi repetit (si no té prou dimensió, ja no diagonalitza)
+    const eigOrder = () => dz.eig.slice().sort((a, b) => b.alg - a.alg);
+    const matIntro = isMatrix ? '' : `<p>La matriu de ${m(name)} en la base canònica (per columnes, les imatges dels vectors de la base) és ${m('A = ' + matHTML(A))}.</p>`;
     const P = {
       poly() {
         statements.push(d.texts && d.texts.poly || `Calculeu el polinomi característic i els valors propis de ${m(obj)}.`);
         parts.push({ title: 'Polinomi característic i valors propis', fields: [
-          { type: 'charpoly', label: m('p(x) ='), matrixAt: () => A, placeholder: 'p. ex. -(x-1)(x-2)(x+1)' },
+          { type: 'charpoly', label: m('p<sub>A</sub>(x) ='), matrixAt: () => A, placeholder: 'p. ex. -(x-1)(x-2)(x+1)' },
           { type: 'vecs', n: 1, maxRows: n, rowLabel: () => 'λ = ', label: 'Valors propis (diferents):', validate: C.numberSet(dz.eig.map(e => e.value)) }
-        ], solutionHTML: polySolution(A, dz) });
+        ], solutionHTML: matIntro + polySolution(A, dz) });
       },
       eigvals() {
         statements.push(d.texts && d.texts.eigvals || `Calculeu tots els valors propis de ${m(obj)}.`);
         parts.push({ title: 'Valors propis', fields: [
           { type: 'vecs', n: 1, maxRows: n, rowLabel: () => 'λ = ', label: 'Valors propis (diferents):', validate: C.numberSet(dz.eig.map(e => e.value)) }
-        ], solutionHTML: polySolution(A, dz) });
+        ], solutionHTML: matIntro + '<p>Els valors propis són les arrels del polinomi característic ' + m('p<sub>A</sub>(x) = det(A − xI)') + '.</p>' + polySolution(A, dz) });
       },
       eigvecs() {
         statements.push(d.texts && d.texts.eigvecs || `Trobeu els vectors propis de ${m(obj)} (una base de cada subespai propi).`);
         parts.push({ title: 'Vectors propis', fields: dz.eig.map(e => ({
           type: 'vecs', n, maxRows: e.alg, label: 'Base de ' + m('E<sub>' + fh(e.value) + '</sub>') + ':', validate: C.eigenBasisFor(A, e.value)
-        })), solutionHTML: '<p>Per a cada valor propi resolem el sistema homogeni ' + m('(A − λI)X = 0') + ':</p>' + dz.eig.map(e => eigSolution(A, e)).join('') });
+        })), solutionHTML: '<p>Per a cada valor propi λ, els vectors propis són les solucions no nul·les del sistema homogeni ' + m('(A − λI)X = 0') + ', és a dir, ' + m('E<sub>λ</sub> = Ker(A − λI)') + '. Comencem pels valors propis amb multiplicitat més gran.</p>' + eigOrder().map(e => eigSolution(A, e)).join('') });
       },
       eigBasis() {
         statements.push(d.texts && d.texts.eigBasis || `Trobeu una base de ${m(K + '<sup>' + n + '</sup>')} formada per vectors propis de ${m(obj)}.`);
         parts.push({ title: 'Base de vectors propis', fields: [
           { type: 'vecs', key: 'EB', n, maxRows: n, label: 'Base:', validate: C.eigenBasis(A) }
-        ], solutionHTML: dz.eig.map(e => eigSolution(A, e)).join('') + `
+        ], solutionHTML: eigOrder().map(e => eigSolution(A, e)).join('') + `
           <p>Ajuntant les bases dels subespais propis (vectors propis de valors propis diferents són independents) obtenim ${n} vectors independents:</p>
           <p class="answer">${m('B = (' + vecsHTML(EB) + ')')}</p>` });
       },
@@ -136,7 +158,7 @@
         parts.push({ title: 'P i D', fields: [
           { type: 'vmatrix', key: 'P', rows: n, cols: n, label: m('P ='), validate: C.eigenP(A) },
           { type: 'vmatrix', rows: n, cols: n, label: m('D ='), validate: C.diagD(A, 'P', vals) }
-        ], solutionHTML: dz.eig.map(e => eigSolution(A, e)).join('') + pdHTML() });
+        ], solutionHTML: eigOrder().map(e => eigSolution(A, e)).join('') + criterionHTML(dz, n) + pdHTML() });
       },
       matInEB() {
         statements.push(d.texts && d.texts.matInEB || `Quina és la matriu de ${m(obj)} en la base donada a l'apartat anterior?`);
@@ -174,8 +196,7 @@
             const t = exact(k);
             return x.every((xi, i) => Math.abs(xi - t[i]) <= 1e-9 * scale + 1e-9) ? null : { ok: false, msg: 'No és correcte. Pots escriure potències: 2^' + k + '.' };
           } }
-        ], solutionHTML: coordsSol(c) + `
-          <p>Com que ${m('f(v<sub>i</sub>) = λ<sub>i</sub>v<sub>i</sub>')}: ${m(name + '<sup>' + k + '</sup>(v) = ' + c.map((ci, i) => '(' + fh(ci) + ')·(' + fh(vals[i]) + ')<sup>' + k + '</sup>v<sub>' + (i + 1) + '</sub>').join(' + '))}.</p>
+        ], solutionHTML: coordsSol(c) + powLines(c, k, name) + `
           <p class="answer">${m(name + '<sup>' + k + '</sup>' + vecHTML(v) + ' = (' + comps.join(', ') + ')')}</p>` });
       },
       powK() {
@@ -190,10 +211,9 @@
             const t = exact(k);
             return x.every((xi, i) => Math.abs(xi - t[i]) <= 1e-9 * scale + 1e-9) ? null : { ok: false, msg: 'No és correcte. Pots escriure potències: 2^' + k + '.' };
           } }
-        ], solutionHTML: (d.parts.includes('coords') ? '' : coordsSol(c)) + `
-          <p>Com que ${m('f(v<sub>i</sub>) = λ<sub>i</sub>v<sub>i</sub>')}, aplicant ${m(isMatrix ? 'A' : name)} ${k} vegades: ${m((isMatrix ? 'A' : name) + '<sup>' + k + '</sup>v = ' + c.map((ci, i) => '(' + fh(ci) + ')·(' + fh(vals[i]) + ')<sup>' + k + '</sup>v<sub>' + (i + 1) + '</sub>').join(' + '))}.</p>
+        ], solutionHTML: (d.parts.includes('coords') ? '' : coordsSol(c)) + powLines(c, k, isMatrix ? 'A' : name) + `
           <p class="answer">${m((isMatrix ? 'A<sup>' + k + '</sup>v' : name + '<sup>' + k + '</sup>' + vecHTML(v)) + ' = (' + comps.join(', ') + ')')}</p>
-          <div class="note">No cal (ni es pot sense calculadora) desenvolupar les potències: deixa-les indicades. Recorda ${m('(−a)<sup>k</sup> = a<sup>k</sup>')} si ${m('k')} és parell i ${m('−a<sup>k</sup>')} si és senar.</div>` });
+          <div class="note">No cal (ni es pot sense calculadora) desenvolupar les potències: deixa-les indicades. Recorda ${m('(−a)<sup>k</sup> = a<sup>k</sup>')} si ${m('k')} és parell i ${m('−a<sup>k</sup>')} si és senar. Alternativa equivalent: ${m((isMatrix ? 'A' : name) + '<sup>' + k + '</sup>v = PD<sup>' + k + '</sup>P<sup>−1</sup>v')}, on ${m('P<sup>−1</sup>v')} són justament les coordenades ${m('(v)<sub>B</sub>')}.</div>` });
       },
       powN() {
         const c = LA.coords(v, EB);
@@ -239,17 +259,46 @@
     function pdHTML() {
       const Pm = LA.transposeVecs(EB);
       const D = diagM(vals);
-      return `<p>${m('P')} té per columnes els vectors propis i ${m('D')} els valors propis en el mateix ordre:</p>
-        <p class="answer">${m('P = ' + matHTML(Pm))}, &nbsp; ${m('D = ' + matHTML(D))}</p>
-        <p>Comprovació sense calcular ${m('P<sup>−1</sup>')}: ${m('AP = ' + matHTML(Mat.mul(A, Pm)) + ' = PD')} ✓</p>`;
+      return `<p>La unió de les bases dels subespais propis, ${m('B = {' + vecsHTML(EB) + '}')}, és una base de ${m(K + '<sup>' + n + '</sup>')} formada per vectors propis. Posant aquests vectors en columna obtenim</p>
+        <p class="answer">${m('P = ' + matHTML(Pm))}, &nbsp; ${m('D = ' + matHTML(D))}, &nbsp; ${m('A = PDP<sup>−1</sup>')}</p>
+        <p class="muted">L'ordre dels valors propis a ${m('D')} ha de ser el mateix que el dels vectors propis a les columnes de ${m('P')}.</p>
+        <p class="sol-check">Comprovació sense calcular ${m('P<sup>−1</sup>')}: ${m('AP = ' + matHTML(Mat.mul(A, Pm)) + ' = PD')} ✓</p>`;
     }
 
+    const uNames = EB.map((_, i) => 'u<sub>' + (i + 1) + '</sub>');
     function coordsSol(c) {
-      const aug = Array.from({ length: n }, (_, i) => EB.map(b => b[i]).concat([v[i]]));
-      return `<p>Coordenades de ${m('v = ' + vecHTML(v))} en la base de vectors propis ${m('(' + vecsHTML(EB) + ')')}: resolem ${m('v = ' + EB.map((_, i) => 'c<sub>' + (i + 1) + '</sub>v<sub>' + (i + 1) + '</sub>').join(' + '))}.</p>
-        ${mc(matHTML(aug, { augment: n }))}
-        ${G.stepsHTML(aug)}
-        <p class="answer">${m('(v)<sub>B</sub> = ' + vecHTML(c))}</p>`;
+      const M = Array.from({ length: n }, (_, i) => EB.map(b => F(b[i])));
+      const S = G.solveHTML(M, v, EB.map((_, i) => 'c<sub>' + (i + 1) + '</sub>'));
+      return `<p>Escrivim ${m('v = ' + vecHTML(v))} en la base de vectors propis ${m('u<sub>1</sub> = ' + vecHTML(EB[0]) + EB.slice(1).map((b, i) => ', u<sub>' + (i + 2) + '</sub> = ' + vecHTML(b)).join(''))}: ${m('v = ' + uNames.map((u, i) => 'c<sub>' + (i + 1) + '</sub>' + u).join(' + '))}. Component a component és un sistema amb els vectors propis en columna:</p>
+        ${S.html}
+        <p class="answer">${m('v = ' + G.sumTerms(c.map((ci, i) => { ci = F(ci); if (ci.isZero()) return null; return { neg: ci.n < 0, body: (ci.abs().isOne() ? '' : fh(ci.abs())) + uNames[i] }; })) + ' ⇒ (v)<sub>B</sub> = ' + vecHTML(c))}</p>
+        <p class="sol-check">Comprovació: ${m(G.comboHTML(c, EB) + ' = ' + vecHTML(v))} ✓</p>`;
+    }
+
+    // fᵏ(v) = Σ cᵢ λᵢᵏ uᵢ, amb simplificació de 1, −1 i 0
+    function powLines(c, k, obj) {
+      const terms = c.map((ci, i) => ({ c: F(ci), l: F(vals[i]), u: uNames[i], vec: EB[i] })).filter(t => !t.c.isZero());
+      const first = terms.map((t, idx) => {
+        const coef = t.c.abs().isOne() ? '' : fh(t.c.abs()) + '·';
+        const body = coef + (t.l.n < 0 || !t.l.isInt() ? '(' + fh(t.l) + ')' : fh(t.l)) + '<sup>' + k + '</sup>' + t.u;
+        return (idx ? (t.c.n < 0 ? ' − ' : ' + ') : (t.c.n < 0 ? '−' : '')) + body;
+      }).join('');
+      const simp = terms.map(t => {
+        if (t.l.isZero()) return null;
+        if (t.l.abs().isOne()) { const sgn = t.l.n < 0 && k % 2 ? t.c.neg() : t.c; return { neg: sgn.n < 0, body: (sgn.abs().isOne() ? '' : fh(sgn.abs())) + vecHTML(t.vec) }; }
+        return { neg: t.c.n < 0, body: (t.c.abs().isOne() ? '' : fh(t.c.abs()) + '·') + fh(t.l.abs()) + '<sup>' + k + '</sup>' + (t.l.n < 0 && k % 2 ? '' : '') + vecHTML(t.vec) };
+      });
+      // potències de bases negatives ≠ −1: el signe va a la potència
+      const simpFix = terms.map((t, i) => {
+        if (!simp[i]) return null;
+        if (!t.l.isZero() && !t.l.abs().isOne() && t.l.n < 0 && k % 2) return { neg: !simp[i].neg, body: simp[i].body };
+        return simp[i];
+      });
+      const ap = (o, x) => (o === 'A' ? o + x : o + '(' + x + ')');
+      return `<p>Com que ${m(ap(obj, 'u<sub>i</sub>') + ' = λ<sub>i</sub>u<sub>i</sub>')}, aplicant-ho ${k} vegades ${m(ap(obj + '<sup>' + k + '</sup>', 'u<sub>i</sub>') + ' = λ<sub>i</sub><sup>' + k + '</sup>u<sub>i</sub>')}. Per linealitat:</p>
+        ${mc(ap(obj + '<sup>' + k + '</sup>', 'v') + ' = ' + first)}
+        ${mc('= ' + G.sumTerms(simpFix))}
+        ${terms.some(t => t.l.isZero()) ? '<p class="muted">(El terme amb ' + m('λ = 0') + ' desapareix: ' + m('0<sup>' + k + '</sup> = 0') + '.)</p>' : ''}`;
     }
 
     d.parts.forEach(p => P[p]());

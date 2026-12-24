@@ -725,4 +725,23 @@ button:focus-visible, a:focus-visible, summary:focus-visible {
 .mode-legend { flex-basis: 100%; font-size: .8rem; color: var(--muted); margin-top: .15rem; }
 .teacher-note { border-left: 3px solid var(--accent); padding-left: .6rem; }
 .year-table tr.teacher-row td:first-child { color: var(--accent); font-weight: 700; white-space: nowrap; }
+.year-table tr.old-row td { color: var(--text-soft); }
+.year-table tr.old-row td:first-child { white-space: nowrap; }
 .teacher-box { border-left: 4px solid var(--accent); }
+
+/* Redacció de solucions: Gauss a mà, Ruffini */
+.gauss-chain { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; margin: .7rem 0; overflow-x: auto; }
+.gauss-chain .matrix { font-size: .86rem; }
+.gauss-arrow { display: inline-flex; flex-direction: column; align-items: center; min-width: 3.2rem; }
+.gauss-ops { font-size: .68rem; line-height: 1.25; color: var(--accent); font-family: var(--mono); white-space: nowrap; text-align: center; }
+.gauss-sym { font-size: 1.1rem; color: var(--muted); line-height: 1; }
+.eqsys.backsub div { margin: .15rem 0; }
+table.ruffini { border-collapse: collapse; margin: .5rem auto; font-family: var(--mono); font-size: .9rem; }
+table.ruffini td { padding: .15rem .55rem; text-align: right; }
+table.ruffini td.rr { border-right: 1.5px solid var(--text-soft); }
+table.ruffini tr:nth-child(2) td { border-bottom: 1.5px solid var(--text-soft); }
+table.ruffini tr:nth-child(2) td.rr { border-bottom: none; }
+table.ruffini tr:first-child td:first-child, table.ruffini tr.rq td:first-child { border-right: 1.5px solid var(--text-soft); }
+table.ruffini td.rrest { font-weight: 700; color: var(--ok); }
+.sol-check { font-size: .92rem; color: var(--text-soft); }
+@media print { .gauss-ops { color: #000; } }

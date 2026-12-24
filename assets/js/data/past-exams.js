@@ -10,6 +10,8 @@
   const S = global.SubspaceEx, L = global.LinMapEx, D = global.DiagEx;
 
   const tf = (statementHTML, isTrue, explanationHTML) => ({ statementHTML, isTrue, explanationHTML });
+  // pregunta oberta (definició, demostració, raonament): sense cert/fals, amb botó per veure la resposta
+  const open = (statementHTML, explanationHTML) => ({ statementHTML, open: true, explanationHTML });
   const ex = (built, pts, title) => Object.assign(built, { pts, title: title || built.title });
   const EXAMS = [];
 
@@ -262,5 +264,158 @@
     ]
   });
 
+
+  /* ============ Parcials antics (2013/14 – 2020/21) ============ */
+  const exG58 = L.build({
+    A: [[1, 2, -3, -2], [1, 2, -1, -3], [-6, 5, 2, 3]], parts: ['ker', 'kerInG'], G: [[2, 0, 2, 0], [1, -1, 2, -1], [-1, -1, 0, -1]],
+    introHTML: `<p>Amb la ${m('f')} de l'exercici 58 de la llista, ${m('f(x, y, z, t) = (x + 2y − 3z − 2t, x + 2y − z − 3t, −6x + 5y + 2z + 3t)')}, i la mateixa ${m('G')}:</p>`
+  });
+  const ex2021a = L.build({
+    A: [[1, 2, 3, 1], [-1, 2, -1, 3], [-3, 5, 2, 3]], parts: ['dimsBases', 'injexh'],
+    texts: { dimsBases: `Calculeu la dimensió i una base de ${m('im(f)')} i de ${m('ker(f)')}.` },
+    extra: [{
+      statement: `Proveu que ${m('ker(f) ⊂ G')}, on ${m('G = ⟨(2, 0, 2, 0), (1, −1, 2, −1), (−1, −1, 0, −1)⟩')}, i amplieu la base de ${m('ker(f)')} a una base de ${m('G')}.`,
+      title: 'ker(f) ⊂ G (errata de l\'enunciat)',
+      fields: [G.choiceYesNo('Amb aquesta f, és cert que ker(f) ⊂ G?', false)],
+      solutionHTML: `
+        <p>${m('(−1, −1, 0, −1) = (1, −1, 2, −1) − (2, 0, 2, 0)')}, així que ${m('dim G = 2')} i ${m('G = ⟨(2, 0, 2, 0), (1, −1, 2, −1)⟩')}. Un vector ${m('a(2, 0, 2, 0) + b(1, −1, 2, −1) = (2a + b, −b, 2a + 2b, −b)')} té sempre la 2a i la 4a components iguals.</p>
+        <p>El nucli d'aquesta ${m('f')} és ${m('⟨(−9, −16, 10, 11)⟩')}, amb ${m('−16 ≠ 11')}: <strong>no</strong> és de ${m('G')}. Tal com està escrit, l'enunciat no es pot demostrar (és una errada: la ${m('G')} és la de l'exercici 58 de la llista, amb una altra ${m('f')}).</p>
+        <p>Com s'havia de fer, amb les dades de l'exercici 58:</p>
+        ${exG58.statementHTML}
+        ${exG58.solutionHTML}`
+    }]
+  });
+
+  EXAMS.push({
+    id: '2021', course: '2020/21', date: '4 de febrer de 2021',
+    exercises: [
+      ex(ex2021a, 3, 'Aplicació lineal R⁴ → R³ i Ker(f) ⊂ G'),
+      ex(S.build({
+        conds: [{ label: 'x + 2z = −y', row: [1, 1, 2] }, { label: 'z = y + 4x', row: [-4, -1, 1] }], name: 'V<sub>1</sub>', field: 'R', parts: ['solve'],
+        introHTML: `<p>Determineu quins dels següents dos subconjunts de ${m('R<sup>3</sup>')} són un subespai vectorial i, pels que ho són, doneu-ne una base i la dimensió:</p>${mc('V<sub>1</sub> = {(x, y, z) ∈ R<sup>3</sup> | x + 2z = −y, z = y + 4x}')}${mc('V<sub>2</sub> = {(x, y, z) ∈ R<sup>3</sup> | 2x = y + 1, y = 4z}')}`,
+        texts: { solve: `Justifiqueu que ${m('V<sub>1</sub>')} és un subespai i doneu-ne una base i la dimensió.` },
+        extra: [{
+          statement: `És ${m('V<sub>2</sub>')} un subespai vectorial?`, title: 'És V₂ subespai?',
+          fields: [G.choiceYesNo(m('V<sub>2</sub>') + ' és subespai?', false)],
+          solutionHTML: `<p>${m('V<sub>1</sub>')} és el conjunt de solucions d'un sistema lineal <strong>homogeni</strong> (${m('x + y + 2z = 0')}, ${m('−4x − y + z = 0')}): sempre és subespai.</p>
+            <p>${m('V<sub>2</sub>')} <strong>no</strong> és subespai: el vector ${m('0 = (0, 0, 0)')} no compleix ${m('2x = y + 1')} (${m('0 ≠ 1')}). Tot subespai ha de contenir el ${m('0')}.</p>`
+        }]
+      }), 2, 'Quins són subespais?'),
+      ex(D.build({
+        A: [[2, 2, 2], [0, 2, 2], [0, 2, 2]], v: [1, 1, -1], k: 99, isMatrix: true, parts: ['eigvals', 'diagPD', 'powK'],
+        texts: { eigvals: `Trobeu tots els valors propis de ${m('A')}.`, diagPD: `És ${m('A')} diagonalitzable? En cas afirmatiu, trobeu una matriu invertible ${m('P')} i una matriu diagonal ${m('D')} de manera que ${m('A = PDP<sup>−1</sup>')}.`, powK: `Calculeu ${m('A<sup>99</sup>v')}, on ${m('v = (1, 1, −1)<sup>t</sup>')}.` }
+      }), 3, 'Diagonalització i A⁹⁹v')
+    ],
+    note: `L'apartat 1(c) té una errada a l'enunciat: amb aquesta ${m('f')}, ${m('ker(f) ⊄ G')}. A la solució ho justifiquem i fem el mètode amb les dades de l'exercici 58 de la llista, que és d'on surt ${m('G')}.`,
+    theoryTitle: 'Teoria (2 punts)',
+    theory: [
+      tf(`Una matriu ${m('P')} de mida ${m('n × n')} amb una fila de zeros és invertible.`, false,
+        `<p><strong>FALS.</strong> Desenvolupant per la fila de zeros, ${m('det P = 0')}; per tant ${m('P')} no és invertible. (També: ${m('rang P &lt; n')}.)</p>`),
+      tf(`Tota aplicació lineal ${m('f : R<sup>3</sup> → R<sup>2</sup>')} és exhaustiva.`, false,
+        `<p><strong>FALS.</strong> L'aplicació zero ${m('f(x, y, z) = (0, 0)')} és lineal i ${m('Im f = {0} ≠ R<sup>2</sup>')}. (El que sí és cert és que mai no és injectiva: ${m('dim Ker f ≥ 3 − 2 = 1')}.)</p>`),
+      tf(`La matriu identitat ${m('I<sub>n</sub> ∈ M<sub>n</sub>(R)')} és diagonalitzable, en el sentit que hi ha una matriu ${m('P ∈ M<sub>n</sub>(R)')} invertible i una matriu ${m('D ∈ M<sub>n</sub>(R)')} diagonal tal que ${m('PDP<sup>−1</sup> = I<sub>n</sub>')}.`, true,
+        `<p><strong>CERT.</strong> ${m('I<sub>n</sub>')} ja és diagonal: ${m('P = D = I<sub>n</sub>')} i ${m('I<sub>n</sub>I<sub>n</sub>I<sub>n</sub><sup>−1</sup> = I<sub>n</sub>')}.</p>`)
+    ]
+  });
+
+  EXAMS.push({
+    id: '2020b', course: '2019/20 (model B)', date: '8 de gener de 2020',
+    exercises: [
+      ex(L.build({
+        A: [[-3, 1, -1, 0], [-1, 4, 0, 1], [-11, 11, -3, 2], [-2, -3, -1, -1]], parts: ['dimsBases', 'injexh', 'extendKer'],
+        texts: { dimsBases: `Calculeu la dimensió i una base de ${m('Im(f)')} i de ${m('ker(f)')}.`, extendKer: `Amplieu la base de ${m('ker(f)')} a una base de ${m('R<sup>4</sup>')}.` }
+      }), 3, 'Aplicació lineal R⁴ → R⁴'),
+      ex(S.build({
+        gens: [[1, -1, 0, 1], [1, 0, 1, 2], [2, -1, 1, 3]], u: [1, 2, 3, 4], name: 'V', field: 'R', parts: ['dimBase', 'coords'],
+        texts: { coords: `Decidiu si el vector ${m('(1, 2, 3, 4)')} pertany o no a ${m('V')}.` }
+      }), 2, 'Subespai generat i pertinença'),
+      ex(D.build({
+        A: [[-2, 0, 2], [-1, 1, 3], [-3, 0, 5]], v: [1, 1, -1], k: 99, isMatrix: true, parts: ['eigvecs', 'diagPD', 'powK'],
+        texts: { eigvecs: `Trobeu tots els valors propis i els vectors propis de ${m('A')}.`, diagPD: `És ${m('A')} diagonalitzable? Justifiqueu la vostra resposta. En cas afirmatiu trobeu una matriu invertible ${m('P')} tal que ${m('P<sup>−1</sup>AP')} sigui diagonal.`, powK: `Calculeu ${m('A<sup>99</sup>v')}, on ${m('v = (1, 1, −1)<sup>t</sup>')}.` }
+      }), 3, 'Diagonalització i A⁹⁹v')
+    ],
+    note: `L'aplicació lineal és la mateixa que la dels parcials de 2021/22 i 2022/23. A l'exercici 2, l'enunciat original diu "subespai de ${m('R<sup>3</sup>')}", però els vectors són de ${m('R<sup>4</sup>')}.`,
+    theoryTitle: 'Teoria (2 punts)',
+    theory: [
+      tf(`Tota matriu ${m('A ∈ M<sub>3</sub>(R)')} amb totes les files diferents és sempre invertible.`, false,
+        `<p><strong>FALS.</strong> ${m('A = ' + matHTML([[1, 0, 0], [2, 0, 0], [3, 0, 0]]))} té les tres files diferents i ${m('det A = 0')} (columnes de zeros; files proporcionals).</p>`),
+      tf(`Siguin ${m('E')} i ${m('F')} dos espais vectorials de dimensió finita i ${m('f : E → F')} una aplicació lineal. Si ${m('dim Im(f) = dim E')}, aleshores ${m('f')} és injectiva.`, true,
+        `<p><strong>CERT.</strong> Per la fórmula de les dimensions, ${m('dim Ker f = dim E − dim Im f = 0')}, és a dir, ${m('Ker f = {0}')}, que equival a ser injectiva.</p>`),
+      tf(`La matriu ${m('A = ' + matHTML([[0, 0], [1, 0]]) + ' ∈ M<sub>2</sub>(R)')} és diagonalitzable.`, false,
+        `<p><strong>FALS.</strong> ${m('p<sub>A</sub>(x) = x<sup>2</sup>')}: únic valor propi 0, doble. ${m('E<sub>0</sub> = Ker A')} i ${m('rang A = 1')}, així que ${m('dim E<sub>0</sub> = 1 &lt; 2')}. (Si diagonalitzés, seria ${m('A = P·0·P<sup>−1</sup> = 0')}, i no ho és.)</p>`)
+    ]
+  });
+
+  EXAMS.push({
+    id: '2016', course: '2015/16', date: '14 de gener de 2016',
+    exercises: [
+      ex(L.build({
+        A: [[1, 3, 2, 1], [1, -1, 2, 2], [3, 1, 6, 5], [0, 4, 0, -1]], parts: ['bases', 'injexh', 'inIm', 'SinterIm'], inIm: [2, -1, 0, 3], S: [[-8, 2, -3, 0], [0, 0, 1, 1]],
+        texts: { bases: `Trobeu bases dels subespais vectorials ${m('Im(f)')} i ${m('Ker(f)')}. Calculeu les seves dimensions.`, injexh: `És ${m('f')} exhaustiva? És ${m('f')} bijectiva? Per què?`, inIm: `Raoneu si el vector ${m('(2, −1, 0, 3)')} pertany al subespai ${m('Im(f)')}.`, SinterIm: `Sigui ${m('S = ⟨(−8, 2, −3, 0), (0, 0, 1, 1)⟩')}. És cert que ${m('S ∩ Im(f) = {(0, 0, 0, 0)}')}?` }
+      }), 4, 'Aplicació lineal R⁴ → R⁴'),
+      ex(D.build({
+        A: [[-2, 0, 2], [-3, 4, 1], [-3, 0, 5]], isMatrix: true, field: 'C', parts: ['eigvecs', 'diagPD'],
+        texts: { eigvecs: `Trobeu tots els valors propis de la matriu ${m('A')} i per a cada valor propi ${m('λ')} obtingut determineu el subespai de vectors propis de valor propi ${m('λ')}.`, diagPD: `Raoneu que ${m('A')} és diagonalitzable. Trobeu una matriu diagonal ${m('D')} i una matriu invertible ${m('P')} tals que ${m('P<sup>−1</sup>AP = D')}. Justifiqueu que ${m('P')} és invertible.` }
+      }), 4, 'Diagonalització')
+    ],
+    note: `En aquest parcial la teoria anava <strong>al principi</strong> i eren preguntes obertes (no cert/fals). Escriu la teva resposta i després obre la solució.`,
+    theoryTitle: 'Teoria (2 punts)',
+    theory: [
+      open(`Sigui ${m('S ⊂ R<sup>4</sup>')} el subespai generat per ${m('u, v')}, és a dir ${m('S = ⟨u, v⟩')}, i suposem que ${m('u, v')} són linealment independents. Sigui ${m('F = ⟨−u, −v, u + 2v, u − v⟩')}. Raoneu si ${m('S = F')}.`,
+        `<p><strong>Sí, ${m('S = F')}.</strong> Tots els generadors de ${m('F')} són combinacions de ${m('u, v')}, així que ${m('F ⊂ S')}. I ${m('u = −(−u)')}, ${m('v = −(−v)')} són de ${m('F')}, així que ${m('S ⊂ F')}. (També: ${m('dim F = 2 = dim S')} amb ${m('F ⊂ S')}.)</p>`),
+      open(`Sigui ${m('u<sub>1</sub>, u<sub>2</sub>, u<sub>3</sub>')} una base de l'espai vectorial ${m('R<sup>3</sup>')}. Raoneu que ${m('u<sub>1</sub>, 2u<sub>2</sub>, 3u<sub>3</sub>')} també és una base de ${m('R<sup>3</sup>')}.`,
+        `<p>Són 3 vectors en un espai de dimensió 3: n'hi ha prou de veure que són LI. Si ${m('a·u<sub>1</sub> + b·2u<sub>2</sub> + c·3u<sub>3</sub> = 0')}, com que ${m('u<sub>1</sub>, u<sub>2</sub>, u<sub>3</sub>')} són LI, ${m('a = 2b = 3c = 0')}, és a dir ${m('a = b = c = 0')}.</p>`),
+      open(`Sigui ${m('E')} un espai vectorial i ${m('f : E → E')} una aplicació lineal i ${m('v')} un vector d'${m('E')} que no és nul i tal que ${m('f(v) = −3v')}. Calculeu ${m('(f ∘ f)(v) + 3f(v)')}. És ${m('−3')} un valor propi de ${m('f')}?`,
+        `<p>${m('(f ∘ f)(v) = f(−3v) = −3f(v) = 9v')}, així que ${m('(f ∘ f)(v) + 3f(v) = 9v − 9v = 0')}.</p><p>Sí: ${m('v ≠ 0')} i ${m('f(v) = −3v')} és exactament la definició de vector propi de valor propi ${m('−3')}.</p>`),
+      open(`Considerem l'espai vectorial ${m('M<sub>2</sub>(R)')} i el subespai ${m('W = {' + matHTML([['a', 'b'], ['c', 'd']]) + ' ∈ M<sub>2</sub>(R) | a + d = 0}')}. Trobeu una base de ${m('W')}. Suposem que ${m('A<sub>1</sub>, A<sub>2</sub>, A<sub>3</sub>')} són tres matrius linealment independents de ${m('W')}. Raoneu si formen una base de ${m('W')}.`,
+        `<p>${m('d = −a')}: tota matriu de ${m('W')} és ${m(matHTML([['a', 'b'], ['c', '−a']]) + ' = a' + matHTML([[1, 0], [0, -1]]) + ' + b' + matHTML([[0, 1], [0, 0]]) + ' + c' + matHTML([[0, 0], [1, 0]]))}. Aquestes tres matrius generen ${m('W')} i són LI: base, ${m('dim W = 3')}.</p><p>Sí: 3 vectors LI en un espai de dimensió 3 sempre formen base.</p>`)
+    ]
+  });
+
+  EXAMS.push({
+    id: '2014a', course: '2013/14 (model A)', date: '28 de gener de 2014',
+    exercises: [
+      ex(L.build({
+        A: [[1, -2, 3, 0], [2, 1, 0, 3], [1, -7, 9, -3], [3, -6, 9, 0]], parts: ['dimsBases', 'injexh', 'kerPlusIm', 'extendKer', 'matSameBasis'],
+        texts: { kerPlusIm: `Calculeu la dimensió i una base de ${m('ker(f) + Im(f)')}.`, extendKer: `Amplieu la base de ${m('ker(f)')} a una base ${m('B')} de ${m('R<sup>4</sup>')}…`, matSameBasis: `…i calculeu la matriu ${m('M(B ←<sup>f</sup> B)')} de l'aplicació lineal ${m('f')} en la base ${m('B')} tant de sortida com d'arribada.` }
+      }), 4, 'Aplicació lineal R⁴ → R⁴'),
+      ex(D.build({
+        A: [[2, 3, 3], [0, 2, 0], [0, 3, 5]], v: [-1, 1, 1], k: 100, isMatrix: true, field: 'C', parts: ['eigvecs', 'diagPD', 'powK'],
+        texts: { eigvecs: `Trobeu tots els valors propis i els vectors propis de ${m('A')}.`, diagPD: `És ${m('A')} diagonalitzable? Justifiqueu la vostra resposta. En cas afirmatiu trobeu una matriu invertible ${m('P')} tal que ${m('P<sup>−1</sup>AP')} sigui diagonal.`, powK: `Calculeu ${m('A<sup>100</sup>v')}, on ${m('v = (−1, 1, 1)<sup>t</sup>')}.` }
+      }), 4, 'Diagonalització i A¹⁰⁰v')
+    ],
+    note: `Model antic (teoria al principi, preguntes de definició i demostració). El tipus d'exercicis és el mateix d'ara.`,
+    theoryTitle: 'Teoria (2 punts)',
+    theory: [
+      open(`Definiu "aplicació lineal".`,
+        `<p>Siguin ${m('E, F')} dos ${m('K')}-espais vectorials. Una aplicació ${m('f : E → F')} és <strong>lineal</strong> si per a tots ${m('u, v ∈ E')} i tot ${m('λ ∈ K')}: ${m('f(u + v) = f(u) + f(v)')} i ${m('f(λu) = λf(u)')}. (Equivalentment, ${m('f(λu + μv) = λf(u) + μf(v)')}.)</p>`),
+      open(`Sigui ${m('E')} un ${m('k')}-espai vectorial i ${m('p : E → E')} un endomorfisme. Demostreu que si ${m('p<sup>2</sup> = p')} aleshores els únics valors propis possibles de ${m('p')} són 1 i 0.`,
+        `<p>Sigui ${m('λ')} un valor propi i ${m('v ≠ 0')} amb ${m('p(v) = λv')}. Llavors ${m('p<sup>2</sup>(v) = p(λv) = λp(v) = λ<sup>2</sup>v')}. Com que ${m('p<sup>2</sup> = p')}: ${m('λ<sup>2</sup>v = λv')}, és a dir ${m('(λ<sup>2</sup> − λ)v = 0')}. Com que ${m('v ≠ 0')}, ${m('λ(λ − 1) = 0')}: ${m('λ = 0')} o ${m('λ = 1')}.</p>`)
+    ]
+  });
+
+  EXAMS.push({
+    id: '2014b', course: '2013/14 (model B)', date: '28 de gener de 2014',
+    exercises: [
+      ex(L.build({
+        A: [[1, 2, 1, 3], [-2, 1, -7, -6], [3, 0, 9, 9], [0, 3, -3, 0]], parts: ['dimsBases', 'injexh', 'kerPlusIm', 'extendKer', 'matSameBasis'],
+        texts: { kerPlusIm: `Calculeu la dimensió i una base de ${m('ker(f) + Im(f)')}.`, extendKer: `Amplieu la base de ${m('ker(f)')} a una base ${m('B')} de ${m('R<sup>4</sup>')}…`, matSameBasis: `…i calculeu la matriu ${m('M(B ←<sup>f</sup> B)')} de l'aplicació lineal ${m('f')} en la base ${m('B')} tant de sortida com d'arribada.` }
+      }), 4, 'Aplicació lineal R⁴ → R⁴'),
+      ex(D.build({
+        A: [[3, 0, 0], [1, 3, 1], [-1, 0, 2]], v: [1, 1, 1], k: 100, isMatrix: true, field: 'C', parts: ['eigvecs', 'diagPD', 'powK'],
+        texts: { eigvecs: `Trobeu tots els valors propis i els vectors propis de ${m('A')}.`, diagPD: `És ${m('A')} diagonalitzable? Justifiqueu la vostra resposta. En cas afirmatiu trobeu una matriu invertible ${m('P')} tal que ${m('P<sup>−1</sup>AP')} sigui diagonal.`, powK: `Calculeu ${m('A<sup>100</sup>v')}, on ${m('v = (1, 1, 1)<sup>t</sup>')}.` }
+      }), 4, 'Diagonalització i A¹⁰⁰v')
+    ],
+    theoryTitle: 'Teoria (2 punts)',
+    theory: [
+      open(`Definiu "valor propi" d'un endomorfisme.`,
+        `<p>Sigui ${m('f : E → E')} un endomorfisme d'un ${m('K')}-espai vectorial. Un escalar ${m('λ ∈ K')} és un <strong>valor propi</strong> de ${m('f')} si existeix un vector ${m('v ≠ 0')} tal que ${m('f(v) = λv')}. Aquest ${m('v')} s'anomena vector propi de valor propi ${m('λ')}.</p>`),
+      open(`Sigui ${m('E')} un ${m('k')}-espai vectorial i ${m('f')} i ${m('g')} dos endomorfismes d'${m('E')}. Demostreu que si ${m('f ∘ g = g ∘ f')} aleshores (i) ${m('f(ker g) ⊂ ker g')}; (ii) ${m('f(Im g) ⊂ Im g')}.`,
+        `<p>(i) Si ${m('v ∈ ker g')}: ${m('g(f(v)) = f(g(v)) = f(0) = 0')}, per tant ${m('f(v) ∈ ker g')}.</p><p>(ii) Si ${m('w ∈ Im g')}, ${m('w = g(u)')}: ${m('f(w) = f(g(u)) = g(f(u)) ∈ Im g')}.</p>`)
+    ]
+  });
+
+  const ORDER = ['2026', '2025', '2024', '2023', '2022', '2021', '2020', '2020b', '2016', '2014a', '2014b'];
+  EXAMS.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
   global.PastExams = { list: EXAMS };
 })(typeof window !== 'undefined' ? window : globalThis);

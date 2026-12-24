@@ -64,6 +64,17 @@
       html: `
         <p class="lead">L'exercici 1 del parcial sempre és un subespai ${m('F = ⟨v<sub>1</sub>, …, v<sub>k</sub>⟩')}. Hi ha cinc preguntes possibles, i totes es resolen amb Gauss.</p>
 
+        <h3>0. Gauss a mà, com s'escriu a l'examen</h3>
+        <p>Totes les receptes d'aquest tema (i del nucli, la imatge i els vectors propis) acaben en esglaonar una matriu. Per fer-ho sense fraccions i que es pugui seguir:</p>
+        <ol>
+          <li>Si hi ha fraccions, primer multiplica la fila per un enter: ${m('F<sub>2</sub> ← 3F<sub>2</sub>')}.</li>
+          <li>Tria com a pivot un ${m('±1')} si n'hi ha (intercanvia files: ${m('F<sub>1</sub> ↔ F<sub>2</sub>')}).</li>
+          <li>Fes zeros a sota amb ${m('F<sub>i</sub> ← F<sub>i</sub> − k·F<sub>1</sub>')}; si no és múltiple, ${m('F<sub>i</sub> ← a·F<sub>i</sub> − b·F<sub>1</sub>')} (sense fraccions) i, si pots, divideix la fila per un factor comú.</li>
+          <li>Escriu l'operació a sobre de cada fletxa. Si t'equivoques, el corrector veu on.</li>
+          <li>Per resoldre el sistema, <strong>substitució enrere</strong>: de l'última fila no nul·la cap amunt, aïlla la incògnita del pivot en funció de les lliures.</li>
+        </ol>
+        <div class="tip">El rang és el nombre de files no nul·les de l'esglaonada. En un sistema homogeni amb ${m('n')} incògnites hi ha ${m('n − rang')} incògnites lliures (graus de llibertat), i aquest és la dimensió de l'espai de solucions.</div>
+
         <h3>1. Dimensió i base de F</h3>
         <ol>
           <li>Posa els generadors com a <strong>files</strong> d'una matriu.</li>
@@ -97,10 +108,15 @@
 
         <h3>6. Suma i intersecció (pot sortir a teoria)</h3>
         <ul>
-          <li>${m('F + G')}: ajunta les dues bases i esglaona.</li>
+          <li>${m('F + G = {u + w : u ∈ F, w ∈ G}')}: la generen les dues bases juntes. Ajunta-les en files i esglaona.</li>
           <li>${m('F ∩ G')}: ajunta les equacions implícites de tots dos.</li>
           <li>Suma directa ${m('F ⊕ G ⇔ F ∩ G = {0} ⇔ dim(F + G) = dim F + dim G')}.</li>
+          <li><strong>Complementari</strong>: ${m('G')} és complementari de ${m('F')} a ${m('K<sup>n</sup>')} si ${m('F ⊕ G = K<sup>n</sup>')}. Els vectors que afegeixes per ampliar una base de ${m('F')} generen un complementari.</li>
         </ul>
+        <div class="formula"><span class="formula-title">Fórmula de Grassmann</span><span class="math">dim(F + G) = dim F + dim G − dim(F ∩ G)</span><p>Serveix per calcular la intersecció sense equacions: calcula ${m('dim(F + G)')} amb Gauss i aïlla ${m('dim(F ∩ G)')}. Ha sortit com ${m('Ker f + Im f')} (2014) i ${m('S ∩ Im f = {0}')}? (2016).</p></div>
+
+        <h3>7. És un subespai?</h3>
+        <p>Un conjunt definit per equacions lineals és subespai si i només si les equacions són <strong>homogènies</strong> (terme independent 0). Si n'hi ha alguna amb terme independent, el ${m('0')} no hi és i ja no és subespai: és el que passava amb ${m('V<sub>2</sub> = {2x = y + 1, y = 4z}')} el 2021.</p>
       `
     },
 
@@ -140,7 +156,23 @@
         <p>${m('P')} té per columnes els vectors de ${m('B')} i ${m('Q')} els de ${m('B′')}. Si la sortida és la canònica, ${m('P = I')}.</p>
         <div class="tip">A la pràctica, calcula ${m('f(b<sub>j</sub>)')} i resol ${m('Q·c = f(b<sub>j</sub>)')} per a cada ${m('j')}. Amb bases "esglaonades" com ${m('((1, 0, 0), (1, 1, 0), (1, 1, 1))')} el sistema es resol de baix a dalt.</div>
 
-        <h3>5. Endomorfismes de matrius i polinomis</h3>
+        <h3>5. Matrius de canvi de base</h3>
+        <p>Si ${m('B = (b<sub>1</sub>, …, b<sub>n</sub>)')} és una base de ${m('K<sup>n</sup>')} i ${m('C')} la canònica, la matriu de canvi de base ${m('M(C ← B)')} té per columnes els vectors ${m('b<sub>j</sub>')}. Converteix coordenades en ${m('B')} en coordenades canòniques:</p>
+        ${mc('v = M(C ← B)·(v)<sub>B</sub>, &nbsp; (v)<sub>B</sub> = M(B ← C)·v, &nbsp; M(B ← C) = M(C ← B)<sup>−1</sup>')}
+        <p>I la matriu d'una aplicació en bases qualssevol és la composició de canvis de base amb la matriu en les canòniques:</p>
+        ${mc('M(B<sub>2</sub> ←<sup>f</sup> B<sub>1</sub>) = M(B<sub>2</sub> ← C) · M(C ←<sup>f</sup> C) · M(C ← B<sub>1</sub>)')}
+        <div class="tip">Truc per no equivocar-se: llegeix de dreta a esquerra. Entres amb coordenades en ${m('B<sub>1</sub>')}, passes a canòniques, apliques ${m('f')} i passes a ${m('B<sub>2</sub>')}. Si ${m('B<sub>1</sub> = B<sub>2</sub> = B')}: ${m('M(B ←<sup>f</sup> B) = P<sup>−1</sup>AP')}.</div>
+        <p>Si ${m('B')} comença per una base del nucli (com als parcials de 2014: «amplieu la base de ${m('ker f')} a una base ${m('B')} i calculeu ${m('M(B ←<sup>f</sup> B)')}»), les primeres columnes són zero sense calcular res, perquè ${m('f(b<sub>j</sub>) = 0')}.</p>
+
+        <h3>6. Isomorfismes i existència d'aplicacions</h3>
+        <ul>
+          <li>Un <strong>isomorfisme</strong> és una aplicació lineal bijectiva. Llavors la inversa també és lineal i la seva matriu és ${m('A<sup>−1</sup>')}.</li>
+          <li>${m('f : K<sup>n</sup> → K<sup>m</sup>')} pot ser isomorfisme només si ${m('n = m')}, i ho és ${m('⇔ det A ≠ 0')}.</li>
+          <li>Dos espais de dimensió finita són isomorfs ${m('⇔')} tenen la mateixa dimensió (per exemple, ${m('R<sub>3</sub>[x] ≅ R<sup>4</sup> ≅ M<sub>2×2</sub>(R)')}: per això podem treballar amb coordenades).</li>
+          <li>Una aplicació lineal queda <strong>determinada per les imatges d'una base</strong>, i aquestes es poden triar lliurement. Així es responen els «existeix una ${m('f')} amb…?»: si els vectors de sortida són base, existeix i és única; si són dependents, les imatges han de complir la mateixa relació.</li>
+        </ul>
+
+        <h3>7. Endomorfismes de matrius i polinomis</h3>
         <p>Exemple del 2025: ${m('f(A) = AB − BA')} a ${m('M<sub>2×2</sub>(R)')}. Calcula ${m('f(E<sub>11</sub>), f(E<sub>12</sub>), f(E<sub>21</sub>), f(E<sub>22</sub>)')}, escriu-ne les coordenades en columna i ja tens una matriu 4×4. ${m('Ker(f)')} són les matrius que commuten amb ${m('B')}; sempre hi són ${m('I')} i ${m('B')}.</p>
       `
     },
@@ -182,6 +214,16 @@
           <li>Polinomi amb factors sense arrels reals (${m('x<sup>2</sup> + 1')}) ${m('⇒')} no diagonalitza a ${m('R')} (potser sí a ${m('C')}).</li>
           <li>Valor propi doble: diagonalitza ${m('⇔ rang(A − λI) = n − 2')}.</li>
         </ul>
+
+        <h3>3 bis. Com redactar-ho a l'examen</h3>
+        <ol>
+          <li>Escriu la matriu ${m('A')} de ${m('f')} en la base canònica (columnes = imatges dels ${m('e<sub>j</sub>')}).</li>
+          <li>${m('p<sub>A</sub>(x) = det(A − xI)')}: desenvolupa per la fila o columna amb més zeros, escrivint els menors 2×2. Factoritza (Ruffini o equació de 2n grau).</li>
+          <li><strong>Comprova</strong>: suma de valors propis (amb multiplicitat) ${m('= tr A')}, producte ${m('= det A')}.</li>
+          <li>Comença pel valor propi <strong>repetit</strong>: si ${m('dim E<sub>λ</sub> &lt; m<sub>λ</sub>')}, ja pots dir que no diagonalitza i t'estalvies la resta.</li>
+          <li>Per a cada ${m('λ')}: ${m('E<sub>λ</sub> = Ker(A − λI)')}, Gauss a mà, rang, incògnites lliures, «prenent ${m('z = 1')}…», i comprova ${m('Av = λv')}.</li>
+          <li>${m('P')} amb els vectors propis en columnes i ${m('D')} amb els valors propis <strong>en el mateix ordre</strong>.</li>
+        </ol>
 
         <h3>4. P i D</h3>
         <p>${m('P')} té per <strong>columnes</strong> els vectors propis; ${m('D')} té a la diagonal els valors propis <strong>en el mateix ordre</strong>.</p>

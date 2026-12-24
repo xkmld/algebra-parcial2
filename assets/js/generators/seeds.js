@@ -27,7 +27,7 @@
   // Tipus, tema de l'app i models permesos (el primer és el per defecte).
   const KINDS = {
     S: { topic: 'subespais', label: 'Subespais', modes: ['mix', '2026', '2025', '2024', '2023'] },
-    A: { topic: 'aplicacions', label: 'Aplicacions lineals', modes: ['mix', '2026', 'm2', '2024', '2023', '2020'] },
+    A: { topic: 'aplicacions', label: 'Aplicacions lineals', modes: ['mix', '2026', 'm2', '2024', '2023', '2021', '2016', '2014', '2020'] },
     D: { topic: 'diagonalitzacio', label: 'Diagonalització', modes: ['mix', '2026', 'param', '2024', '2023', '2022', '2020', 'nodiag'] },
     Q: { topic: 'qüestions', label: 'Cert o fals', modes: ['all', 'espais', 'aplicacions', 'diagonalitzacio'] },
     P: { topic: 'examen', label: 'Parcial complet', modes: [] }
@@ -156,9 +156,23 @@
     return (h >>> 0).toString(36).toUpperCase().padStart(7, '0');
   }
 
+  // Empremta d'un exercici: NOMÉS les dades de l'enunciat (els nombres que hi surten, en ordre, i
+  // el cert/fals de les qüestions). Així, millorar la redacció d'una solució no invalida els codis
+  // desats; en canvi, si un codi donés un altre exercici (altres nombres), es detecta.
+  const FP_VERSION = 2;
+  function statementData(x, out) {
+    if (!x) return out;
+    if (Array.isArray(x)) { x.forEach(y => statementData(y, out)); return out; }
+    if (typeof x.statementHTML === 'string') {
+      const txt = x.statementHTML.replace(/<[^>]+>/g, ' ').replace(/&[a-z]+;/g, ' ').replace(/−/g, '-');
+      out.push((txt.match(/-?\d+/g) || []).join(','));
+    }
+    if (typeof x.isTrue === 'boolean') out.push(x.isTrue ? 'T' : 'F');
+    ['exercises', 'theory', 'items'].forEach(k => { if (x[k]) statementData(x[k], out); });
+    return out;
+  }
   function contentOf(kind, result) {
-    if (kind === 'Q') return result.map(q => q.statementHTML + '|' + q.isTrue + '|' + q.explanationHTML).join('§');
-    return (result.statementHTML || '') + '§' + (result.solutionHTML || '');
+    return kind + '|' + statementData(result, []).join('§');
   }
 
   function fingerprint(kind, result) {
@@ -178,14 +192,22 @@
   function isSaved(code) { return readSaved().some(e => e.code === code); }
   function save(built, title) {
     const list = readSaved().filter(e => e.code !== built.code);
-    list.unshift({ code: built.code, title: title || '', kind: built.kind, fp: built.fingerprint, savedAt: new Date().toISOString() });
+    list.unshift({ code: built.code, title: title || '', kind: built.kind, fp: built.fingerprint, fpv: FP_VERSION, savedAt: new Date().toISOString() });
     return writeSaved(list);
   }
   function remove(code) { return writeSaved(readSaved().filter(e => e.code !== code)); }
   function savedEntry(code) { return readSaved().find(e => e.code === code) || null; }
+  // Desats amb l'empremta antiga (que incloïa el text de la solució): s'actualitzen a la nova.
+  function refreshFingerprint(code, fp) {
+    const list = readSaved();
+    const e = list.find(x => x.code === code);
+    if (!e) return;
+    e.fp = fp; e.fpv = FP_VERSION;
+    writeSaved(list);
+  }
 
   global.Seeds = {
     KINDS, kindOfTopic, fresh, encode, parse, build, create, fingerprint,
-    seedToText, textToSeed, readSaved, isSaved, save, remove, savedEntry, SAVED_KEY
+    seedToText, textToSeed, readSaved, isSaved, save, remove, savedEntry, refreshFingerprint, FP_VERSION, SAVED_KEY
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -8,7 +8,7 @@
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
   const VIEWS = ['inici', 'prioritats', 'teoria', 'apunts', 'generador', 'dossier', 'examen', 'anteriors', 'formulari'];
   const TOPICS = ['subespais', 'aplicacions', 'diagonalitzacio', 'qüestions'];
-  const DOSSIER_TOPICS = ['diag', 'aplicacions'];
+  const DOSSIER_TOPICS = ['espais', 'lineals', 'diag', 'aplicacions'];
   const VIEW_TITLES = {
     inici: 'Àlgebra · Segon Parcial — Teoria i generador',
     prioritats: 'Prioritats pel parcial · Àlgebra',
@@ -23,7 +23,7 @@
   const BADGES = { subespais: 'Subespais', aplicacions: 'Aplicacions lineals', diagonalitzacio: 'Diagonalització' };
   const MODES = {
     subespais: [['mix', 'Barrejat'], ['2026', 'Equacions + paràmetre (2026)'], ['2025', 'Ampliar + Steinitz (2025) ★'], ['2024', 'Polinomis generats (2024) ★'], ['2023', 'Polinomis amb condicions (2023) ★']],
-    aplicacions: [['mix', 'Barrejat'], ['2026', 'Ker/Im + ampliar (2026)'], ['m2', 'f(A) = AB − BA (2025) ★'], ['2024', 'Matriu en bases R⁴→R³ (2024) ★'], ['2023', 'Matriu en bases R⁴→R⁴ (2023) ★'], ['2020', 'Vector a la imatge (2020)']],
+    aplicacions: [['mix', 'Barrejat'], ['2026', 'Ker/Im + ampliar (2026)'], ['m2', 'f(A) = AB − BA (2025) ★'], ['2024', 'Matriu en bases R⁴→R³ (2024) ★'], ['2023', 'Matriu en bases R⁴→R⁴ (2023) ★'], ['2021', 'Ker ⊂ G i ampliar (2021)'], ['2016', 'Vector a Im f, S ∩ Im f (2016)'], ['2014', 'Ker + Im, M(B←B) (2014)'], ['2020', 'Vector a la imatge (2020)']],
     diagonalitzacio: [['mix', 'Barrejat'], ['2026', 'fᵏ(v) (2026)'], ['param', 'Amb paràmetre (2025) ★'], ['2024', 'Matriu en base pròpia (2024) ★'], ['2023', 'Triangular, P, D i A⁹⁹v (2023) ★'], ['2022', 'P, D i Aᵏv (2022)'], ['2020', 'Aⁿ general (2020)'], ['nodiag', 'Diagonalitza o no?']],
     'qüestions': [['all', 'Tot'], ['espais', 'Espais vectorials'], ['aplicacions', 'Aplicacions lineals'], ['diagonalitzacio', 'Diagonalització']]
   };
@@ -627,7 +627,10 @@
     }
     if (!loaded) { seedMessage(scope, ''); return; }
     const entry = global.Seeds.savedEntry(built.code);
-    if (entry && entry.fp && entry.fp !== built.fingerprint) {
+    if (entry && entry.fpv !== global.Seeds.FP_VERSION) {
+      global.Seeds.refreshFingerprint(built.code, built.fingerprint);
+      seedMessage(scope, 'Exercici carregat: ' + built.code + ' (desat ✓).', 'good');
+    } else if (entry && entry.fp && entry.fp !== built.fingerprint) {
       seedMessage(scope, '⚠ Aquest codi es va desar amb una versió anterior del generador i ara no dona exactament el mateix exercici.', 'bad');
     } else {
       seedMessage(scope, 'Exercici carregat: ' + built.code + (entry ? ' (desat, idèntic a l\'original ✓)' : '') + '.', 'good');
@@ -999,7 +1002,12 @@
         ${solToggle('past-sol-toggle', i, 'Mostra tota la solució')}
         <div class="past-solution" data-ex="${i}" hidden>${ex.solutionHTML}</div>
       </section>`).join('');
-    const theory = exam.theory.map((q, i) => `
+    const theory = exam.theory.map((q, i) => q.open ? `
+      <div class="exam-theory-item open-q">
+        <div class="exam-theory-head"><span class="q-letter">(${String.fromCharCode(97 + i)})</span> <span>${q.statementHTML}</span></div>
+        <div class="tf-actions"><button type="button" class="btn tiny open-reveal">Mostra la resposta</button></div>
+        <div class="theory-explanation" hidden>${q.explanationHTML}</div>
+      </div>` : `
       <div class="exam-theory-item">
         <div class="exam-theory-head"><span class="q-letter">(${String.fromCharCode(97 + i)})</span> <span>${q.statementHTML}</span></div>
         <div class="tf-actions" data-answer="${q.isTrue}">
@@ -1026,7 +1034,7 @@
       ${exercises}
       <section class="exam-exercise">
         <h2>${exam.exercises.length + 1}.– ${exam.theoryTitle || 'Teoria'}</h2>
-        <p class="muted">Per a cadascuna de les afirmacions següents, determineu si és certa o falsa. Justifiqueu la vostra decisió en cada cas amb un breu argument o bé amb un contraexemple. Tria la teva resposta per veure la solució.</p>
+        <p class="muted">${exam.theory.some(q => q.open) ? 'Responeu cada pregunta i justifiqueu-la. Escriu-ho tu primer i després obre la resposta.' : 'Per a cadascuna de les afirmacions següents, determineu si és certa o falsa. Justifiqueu la vostra decisió en cada cas amb un breu argument o bé amb un contraexemple. Tria la teva resposta per veure la solució.'}</p>
         ${theory}
       </section>`;
   }
@@ -1044,6 +1052,13 @@
       if (!box) return;
       box.hidden = !box.hidden;
       toggle.textContent = box.hidden ? 'Mostra tota la solució' : 'Amaga la solució';
+      return;
+    }
+    const rev = e.target.closest('.open-reveal');
+    if (rev) {
+      const box = rev.closest('.exam-theory-item').querySelector('.theory-explanation');
+      box.hidden = !box.hidden;
+      rev.textContent = box.hidden ? 'Mostra la resposta' : 'Amaga la resposta';
       return;
     }
     const btn = e.target.closest('.tf');
