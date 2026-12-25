@@ -22,6 +22,7 @@
 
       <nav class="main-nav" aria-label="Navegació principal">
         <button class="nav-link" data-view="inici">Inici</button>
+        <button class="nav-link" data-view="mapa">Mapa</button>
         <button class="nav-link" data-view="prioritats">Prioritats</button>
         <button class="nav-link" data-view="teoria">Teoria</button>
         <button class="nav-link" data-view="apunts">Apunts</button>
@@ -49,7 +50,8 @@
           <h1>Domina el segon parcial d'<span class="accent">Àlgebra</span> resolent.</h1>
           <p class="hero-sub">Espais vectorials, aplicacions lineals i diagonalització. Teoria en català i un generador infinit d'exercicis amb el mateix patró que els parcials de 2020 a 2026. Cada problema és nou i té la solució pas a pas calculada en directe.</p>
           <div class="hero-cta">
-            <button class="btn primary lg" data-go="generador" data-topic="diagonalitzacio">Genera un exercici</button>
+            <button class="btn primary lg" data-go="mapa">Mapa: com es resol tot</button>
+            <button class="btn ghost lg" data-go="generador" data-topic="diagonalitzacio">Genera un exercici</button>
             <button class="btn ghost lg" data-go="examen">Parcial complet</button>
             <button class="btn ghost lg" data-go="anteriors">Exàmens reals</button>
           </div>
@@ -161,6 +163,18 @@
     </section>
 
     <!-- ============================= PRIORITATS ============================= -->
+    <section class="view" id="view-mapa" hidden>
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">Mapa</div>
+          <h1>Com encaixa tot i com es resol cada exercici</h1>
+          <p>L'arbre de conceptes del parcial, la regla per saber si els vectors van en files o en columnes, i el receptari pas a pas amb exemples resolts dels parcials reals.</p>
+        </div>
+        <button class="btn primary" data-go="generador" data-topic="subespais">Practicar</button>
+      </div>
+      <div id="mapa-root" class="mapa"></div>
+    </section>
+
     <section class="view" id="view-prioritats" hidden>
       <div class="page-head">
         <div>
@@ -559,6 +573,7 @@
       <span>Teoria i generador d'exercicis. Fet per practicar, no per copiar.</span>
     </div>
     <div class="footer-links">
+      <button data-view="mapa">Mapa</button>
       <button data-view="prioritats">Prioritats</button>
       <button data-view="teoria">Teoria</button>
       <button data-view="apunts">Apunts</button>
@@ -588,6 +603,7 @@
   <script src="assets/js/data/dossier.js"></script>
   <script src="assets/js/ui/theory-content.js"></script>
   <script src="assets/js/ui/apunts-content.js"></script>
+  <script src="assets/js/ui/mapa-content.js"></script>
   <script src="assets/js/ui/practice.js"></script>
   <script src="assets/js/ui/app.js"></script>
 </body>

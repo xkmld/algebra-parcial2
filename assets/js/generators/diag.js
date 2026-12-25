@@ -34,7 +34,7 @@
   // Solució del polinomi característic (reutilitzable), redactada com a classe:
   // desenvolupament per la fila/columna amb més zeros, Ruffini i comprovació tr/det.
   function polySolution(A, dz, v) {
-    v = v || 'x';
+    v = v || 'λ';
     const n = A.length;
     const eig = dz.eig;
     const rest = dz.rest && dz.rest.length > 1 ? dz.rest : null;
@@ -116,7 +116,7 @@
       poly() {
         statements.push(d.texts && d.texts.poly || `Calculeu el polinomi característic i els valors propis de ${m(obj)}.`);
         parts.push({ title: 'Polinomi característic i valors propis', fields: [
-          { type: 'charpoly', label: m('p<sub>A</sub>(x) ='), matrixAt: () => A, placeholder: 'p. ex. -(x-1)(x-2)(x+1)' },
+          { type: 'charpoly', label: m('p<sub>A</sub>(λ) =') + ' <span class="muted">(escriu λ com a x)</span>', matrixAt: () => A, placeholder: 'p. ex. -(x-1)(x-2)(x+1)' },
           { type: 'vecs', n: 1, maxRows: n, rowLabel: () => 'λ = ', label: 'Valors propis (diferents):', validate: C.numberSet(dz.eig.map(e => e.value)) }
         ], solutionHTML: matIntro + polySolution(A, dz) });
       },
@@ -124,7 +124,7 @@
         statements.push(d.texts && d.texts.eigvals || `Calculeu tots els valors propis de ${m(obj)}.`);
         parts.push({ title: 'Valors propis', fields: [
           { type: 'vecs', n: 1, maxRows: n, rowLabel: () => 'λ = ', label: 'Valors propis (diferents):', validate: C.numberSet(dz.eig.map(e => e.value)) }
-        ], solutionHTML: matIntro + '<p>Els valors propis són les arrels del polinomi característic ' + m('p<sub>A</sub>(x) = det(A − xI)') + '.</p>' + polySolution(A, dz) });
+        ], solutionHTML: matIntro + '<p>Els valors propis són les arrels del polinomi característic ' + m('p<sub>A</sub>(λ) = det(A − λI)') + '.</p>' + polySolution(A, dz) });
       },
       eigvecs() {
         statements.push(d.texts && d.texts.eigvecs || `Trobeu els vectors propis de ${m(obj)} (una base de cada subespai propi).`);
@@ -339,18 +339,18 @@
     const parts = [], statements = [];
     const name = d.name || 'f';
 
-    const blockPoly = G.factoredCharPoly(bz.eig, 2, null, 'x').replace(/^−/, '');
+    const blockPoly = G.factoredCharPoly(bz.eig, 2, null, 'λ').replace(/^−/, '');
     const generic = `
-      <p>Desenvolupem ${m('det(A − xI)')} per la ${k === n - 1 ? 'fila' : 'fila'} ${k + 1}, que només té l'entrada ${m(pn + ' − x')}:</p>
-      ${mc('p(x) = (' + pn + ' − x)·' + G.detBarsHTML(G.AminusX(block, 'x')) + ' = (' + pn + ' − x)(' + G.polyHTML(G.detAminusX(bz.poly), 'x') + ')')}
-      <p class="answer">${m('p(x) = (' + pn + ' − x)' + blockPoly)}</p>
+      <p>Desenvolupem ${m('det(A − λI)')} per la fila ${k + 1}, que només té l'entrada ${m(pn + ' − λ')}:</p>
+      ${mc('p(λ) = (' + pn + ' − λ)·' + G.detBarsHTML(G.AminusX(block, 'λ')) + ' = (' + pn + ' − λ)(' + G.polyHTML(G.detAminusX(bz.poly), 'λ') + ')')}
+      <p class="answer">${m('p(λ) = (' + pn + ' − λ)' + blockPoly)}</p>
       <p>Valors propis: ${fixed.map(l => m(fh(l))).join(', ')} i ${m(pn)}.</p>`;
 
     d.parts.forEach(p => {
       if (p === 'polyParam') {
         statements.push(`Calculeu el polinomi característic i els valors propis de ${m(name)} en funció del paràmetre ${m(pn)}.`);
         parts.push({ title: 'Polinomi característic en funció de ' + pn, fields: [
-          { type: 'charpoly', label: m('p(x) ='), paramName: pn, params: { [pn]: 0 }, matrixAt: a => at(a), placeholder: 'p. ex. (a-x)(x-1)(x-2)' },
+          { type: 'charpoly', label: m('p(λ) =') + ' <span class="muted">(escriu λ com a x)</span>', paramName: pn, params: { [pn]: 0 }, matrixAt: a => at(a), placeholder: 'p. ex. (a-x)(x-1)(x-2)' },
           { type: 'vecs', n: 1, maxRows: 2, rowLabel: () => 'λ = ', label: 'Valors propis que no depenen de ' + m(pn) + ':', validate: C.numberSet(fixed) }
         ], solutionHTML: generic });
       }

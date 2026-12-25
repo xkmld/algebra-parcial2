@@ -116,8 +116,8 @@
     statementHTML: `<p>Per a quins valors de ${m('a ∈ R')} diagonalitza ${m('A = ' + matHTML([[-1, -3, -3], [3, 5, 3], [-3, -3, 'a']]))}?</p>`,
     practice: { title: 'Resol-ho tu', parts: [
       { label: '(a)', title: 'Polinomi característic', fields: [{ type: 'charpoly', label: m('p<sub>A</sub>(x) ='), paramName: 'a', params: { a: 0 }, matrixAt: a => [[-1, -3, -3], [3, 5, 3], [-3, -3, a]], placeholder: 'p. ex. (2-x)^2(a-x)' }],
-        solutionHTML: `<p>Abans de desenvolupar, simplifiquem el determinant (les operacions ${m('F<sub>i</sub> ← F<sub>i</sub> + F<sub>j</sub>')} i ${m('C<sub>i</sub> ← C<sub>i</sub> − C<sub>j</sub>')} no el canvien):</p>
-          ${mc('det(A − xI) = ' + G.detBarsHTML([['−1 − x', '−3', '−3'], ['3', '5 − x', '3'], ['−3', '−3', 'a − x']]) + ' <sub>F<sub>1</sub> ← F<sub>1</sub> + F<sub>2</sub></sub>= ' + G.detBarsHTML([['2 − x', '2 − x', '0'], ['3', '5 − x', '3'], ['−3', '−3', 'a − x']]))}
+        solutionHTML: `<p>Abans de desenvolupar, simplifiquem el determinant (les operacions ${m('F<sub>i</sub> : F<sub>i</sub> + F<sub>j</sub>')} i ${m('C<sub>i</sub> : C<sub>i</sub> − C<sub>j</sub>')} no el canvien):</p>
+          ${mc('det(A − xI) = ' + G.detBarsHTML([['−1 − x', '−3', '−3'], ['3', '5 − x', '3'], ['−3', '−3', 'a − x']]) + ' <sub>F<sub>1</sub> : F<sub>1</sub> + F<sub>2</sub></sub>= ' + G.detBarsHTML([['2 − x', '2 − x', '0'], ['3', '5 − x', '3'], ['−3', '−3', 'a − x']]))}
           ${mc('= (2 − x)' + G.detBarsHTML([['1', '1', '0'], ['3', '5 − x', '3'], ['−3', '−3', 'a − x']]) + ' <sub>C<sub>2</sub> ← C<sub>2</sub> − C<sub>1</sub></sub>= (2 − x)' + G.detBarsHTML([['1', '0', '0'], ['3', '2 − x', '3'], ['−3', '0', 'a − x']]))}
           <p>Desenvolupant per la primera fila:</p>
           <p class="answer">${m('p<sub>A</sub>(x) = (2 − x)·[(2 − x)(a − x) − 3·0] = (2 − x)<sup>2</sup>(a − x)')}</p>

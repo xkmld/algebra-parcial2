@@ -6,11 +6,12 @@
 
   const $ = (id) => document.getElementById(id);
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
-  const VIEWS = ['inici', 'prioritats', 'teoria', 'apunts', 'generador', 'dossier', 'examen', 'anteriors', 'formulari'];
+  const VIEWS = ['inici', 'mapa', 'prioritats', 'teoria', 'apunts', 'generador', 'dossier', 'examen', 'anteriors', 'formulari'];
   const TOPICS = ['subespais', 'aplicacions', 'diagonalitzacio', 'qüestions'];
   const DOSSIER_TOPICS = ['espais', 'lineals', 'diag', 'aplicacions'];
   const VIEW_TITLES = {
     inici: 'Àlgebra · Segon Parcial — Teoria i generador',
+    mapa: 'Mapa: com es resol cada exercici · Àlgebra',
     prioritats: 'Prioritats pel parcial · Àlgebra',
     teoria: 'Teoria · Àlgebra · Segon Parcial',
     apunts: 'Apunts del curs · Àlgebra',
@@ -221,6 +222,7 @@
     });
     document.title = VIEW_TITLES[view] || VIEW_TITLES.inici;
 
+    if (view === 'mapa' && global.MapaContent) safeRun(() => global.MapaContent.render($('mapa-root')));
     if (view === 'teoria') renderTheory();
     if (view === 'apunts') renderApunts();
     if (view === 'prioritats') renderPriority();

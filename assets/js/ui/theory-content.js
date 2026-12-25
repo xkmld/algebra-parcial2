@@ -67,10 +67,10 @@
         <h3>0. Gauss a mà, com s'escriu a l'examen</h3>
         <p>Totes les receptes d'aquest tema (i del nucli, la imatge i els vectors propis) acaben en esglaonar una matriu. Per fer-ho sense fraccions i que es pugui seguir:</p>
         <ol>
-          <li>Si hi ha fraccions, primer multiplica la fila per un enter: ${m('F<sub>2</sub> ← 3F<sub>2</sub>')}.</li>
+          <li>Si hi ha fraccions, primer multiplica la fila per un enter: ${m('F<sub>2</sub> : 3F<sub>2</sub>')}.</li>
           <li>Tria com a pivot un ${m('±1')} si n'hi ha (intercanvia files: ${m('F<sub>1</sub> ↔ F<sub>2</sub>')}).</li>
-          <li>Fes zeros a sota amb ${m('F<sub>i</sub> ← F<sub>i</sub> − k·F<sub>1</sub>')}; si no és múltiple, ${m('F<sub>i</sub> ← a·F<sub>i</sub> − b·F<sub>1</sub>')} (sense fraccions) i, si pots, divideix la fila per un factor comú.</li>
-          <li>Escriu l'operació a sobre de cada fletxa. Si t'equivoques, el corrector veu on.</li>
+          <li>Fes zeros a sota amb ${m('F<sub>i</sub> : F<sub>i</sub> − kF<sub>1</sub>')}; si no és múltiple, ${m('F<sub>i</sub> : aF<sub>i</sub> − bF<sub>1</sub>')} (sense fraccions) i, si pots, divideix la fila per un factor comú.</li>
+          <li>Escriu l'operació a sobre de cada fletxa (${m('F<sub>2</sub> : F<sub>2</sub> + 2F<sub>1</sub>')} vol dir «la nova fila 2 és la fila 2 més dues vegades la fila 1»). Si t'equivoques, el corrector veu on.</li>
           <li>Per resoldre el sistema, <strong>substitució enrere</strong>: de l'última fila no nul·la cap amunt, aïlla la incògnita del pivot en funció de les lliures.</li>
         </ol>
         <div class="tip">El rang és el nombre de files no nul·les de l'esglaonada. En un sistema homogeni amb ${m('n')} incògnites hi ha ${m('n − rang')} incògnites lliures (graus de llibertat), i aquest és la dimensió de l'espai de solucions.</div>
@@ -85,16 +85,13 @@
 
         <h3>2. Equacions implícites (sistema homogeni que defineix F)</h3>
         <p>Calen exactament ${m('n − dim F')} equacions independents.</p>
-        <div class="two-col">
-          <div>
-            <p><strong>Mètode A, el rang:</strong> posa la base i el vector genèric ${m('(x, y, z, …)')} a la matriu i imposa ${m('rang = dim F')}. Esglaonant, les files que han de ser zero són les equacions.</p>
-            <p>A ${m('R<sup>3</sup>')} amb ${m('dim F = 2')}: ${m('det(u, v, (x, y, z)) = 0')}.</p>
-          </div>
-          <div>
-            <p><strong>Mètode B, el nucli:</strong> busca els ${m('(a<sub>1</sub>, …, a<sub>n</sub>)')} amb ${m('a·v = 0')} per a cada vector de la base. Cada solució independent dona una equació ${m('a<sub>1</sub>x + a<sub>2</sub>y + … = 0')}.</p>
-            <p>Comprova sempre que la base compleix les equacions.</p>
-          </div>
-        </div>
+        <ol>
+          <li>Posa la base de ${m('F')} en <strong>files</strong> i, com a última fila, el vector genèric ${m('(x, y, z, …)')}.</li>
+          <li>Esglaona fent zeros a l'última fila amb les files de dalt (per exemple ${m('F<sub>3</sub> : F<sub>3</sub> − xF<sub>1</sub>')}).</li>
+          <li>${m('(x, y, z, …) ∈ F')} ⇔ afegir-lo no fa pujar el rang ⇔ l'última fila queda nul·la. El que hi queda a les columnes sense pivot <strong>són les equacions</strong> (igualades a 0).</li>
+          <li>Comprova que tots els vectors de la base compleixen les equacions.</li>
+        </ol>
+        <p>A ${m('R<sup>3</sup>')} amb ${m('dim F = 2')} també pots fer ${m('det(u, v, (x, y, z)) = 0')}: surt la mateixa equació. Ho tens fet amb exemples a ${'<a href="#mapa" data-view-link="mapa">Mapa → Equacions</a>'}.</p>
 
         <h3>3. Ampliar una base de F a base de Kⁿ</h3>
         <p>Afegeix vectors de la base canònica ${m('e<sub>i</sub>')}, triant-los a les columnes <strong>sense pivot</strong> de la forma esglaonada. Comprova que el total té rang ${m('n')} (o ${m('det ≠ 0')}).</p>

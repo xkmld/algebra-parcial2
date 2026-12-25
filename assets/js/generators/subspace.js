@@ -81,41 +81,32 @@
     }
 
     function eqs() {
-      const avars = ['a<sub>1</sub>', 'a<sub>2</sub>', 'a<sub>3</sub>', 'a<sub>4</sub>', 'a<sub>5</sub>'].slice(0, n);
-      const KW = G.kernelHTML(BF, avars);
-      const W = KW.basis;
+      const IH = G.implicitHTML(BF, vars);
       statements.push(d.texts && d.texts.eqs || `Doneu un sistema d'equacions lineals homogeni que tingui el subespai ${m(name)} com a conjunt de solucions.`);
-      const sysRows = BF.map(b => G.linForm(b, avars) + ' = 0');
       parts.push({
         title: 'Equacions implícites',
         fields: [{ type: 'eqs', vars, maxRows: Math.max(1, n - 1), allowEmpty: n === r, label: 'Equacions (una per casella):', validate: C.equationsFor(BF, n) }],
         solutionHTML: `
-          <p>Calen ${m('n − dim ' + name + ' = ' + n + ' − ' + r + ' = ' + (n - r))} equacions independents. Busquem equacions ${m(vars.map((v, i) => 'a<sub>' + (i + 1) + '</sub>' + v).join(' + ') + ' = 0')} que s'anul·lin sobre tots els vectors de la base; els coeficients ${m('(a<sub>1</sub>, …, a<sub>' + n + '</sub>)')} han de complir:</p>
-          <div class="eqsys">${sysRows.map(s => '<div>' + m(s) + '</div>').join('')}</div>
-          <p>És un sistema homogeni: esglaonem la matriu que té per files els vectors de la base.</p>
-          ${KW.html}
-          <p>${W.length === 1 ? 'Aquest vector dona' : 'Cada un d\'aquests vectors dona'} una equació (els seus components són els coeficients):</p>
-          <div class="eqsys answer">${W.map(w => '<div>' + G.eqHTML(w, vars) + '</div>').join('') || '<div>cap equació: ' + name + ' = ' + K + '<sup>' + n + '</sup></div>'}</div>
-          <p>Comprovació: substituint cada vector de la base a cada equació surt 0 ✓.</p>
-          ${n === 3 && r === 2 ? `<div class="tip"><strong>Drecera a ${m(K + '<sup>3</sup>')}:</strong> un pla ${m('⟨u, v⟩')} té equació ${m('det(u, v, (x, y, z)) = 0')}, o bé normal ${m('u × v')}. Aquí ${m(vecHTML(BF[0]) + ' × ' + vecHTML(BF[1]) + ' = ' + vecHTML(cross(BF[0], BF[1])))}.</div>` : ''}
-          <div class="note">Mètode alternatiu: posa la base i el vector genèric ${m('(' + vars.join(', ') + ')')} en una matriu i imposa ${m('rang = ' + r)} (els menors d'ordre ${r + 1} s'han d'anul·lar).</div>`
+          <p>Calen ${m('n − dim ' + name + ' = ' + n + ' − ' + r + ' = ' + (n - r))} ${n - r === 1 ? 'equació' : 'equacions independents'}. Posem la base de ${m(name)} en <strong>files</strong> i, a sota, el vector genèric ${m('(' + vars.join(', ') + ')')}:</p>
+          ${IH.html}
+          <div class="eqsys answer">${IH.eqs.map(w => '<div>' + G.eqHTML(w, vars) + '</div>').join('') || '<div>cap equació: ' + name + ' = ' + K + '<sup>' + n + '</sup></div>'}</div>
+          <p class="sol-check">Comprovació: ${BF.map(b => m(vecHTML(b))).join(', ')} compleixen ${IH.eqs.length === 1 ? "l'equació" : 'totes les equacions'} ✓.</p>
+          ${n === 3 && r === 2 ? `<div class="tip"><strong>Drecera a ${m(K + '<sup>3</sup>')}:</strong> un pla ${m('⟨u, v⟩')} té equació ${m('det(u, v, (x, y, z)) = 0')}. Aquí ${m(vecHTML(BF[0]) + ' × ' + vecHTML(BF[1]) + ' = ' + vecHTML(cross(BF[0], BF[1])))}, així que l'equació és ${m(G.eqHTML(cross(BF[0], BF[1]), vars))} (la mateixa, potser multiplicada per un nombre).</div>` : ''}`
       });
     }
 
     function extend() {
-      const ext = LA.extendBasis(BF, n);
-      const added = ext.added.map(i => Array.from({ length: n }, (_, j) => F(i === j ? 1 : 0)));
+      const EX = G.extendHTML(BF, n);
       statements.push(d.texts && d.texts.extend || `Amplieu aquesta base de ${m(name)} a una base de ${m(K + '<sup>' + n + '</sup>')}.`);
       parts.push({
         title: 'Ampliar a base de ' + K + '<sup>' + n + '</sup>',
         fields: [{ type: 'vecs', n, maxRows: n - r, allowEmpty: n === r, label: 'Vectors que afegeixes a la teva base de ' + m(name) + coordNote + ':', validate: C.extensionOf(BF, n, 'BF') }],
         solutionHTML: `
-          <p>${m('dim ' + K + '<sup>' + n + '</sup> = ' + n)} i ${m('dim ' + name + ' = ' + r)}: necessitem ${m(n + ' − ' + r + ' = ' + (n - r))} ${n - r === 1 ? 'vector' : 'vectors'} més. A l'esglaonada de la base falten pivots a ${n - r === 1 ? 'la columna' : 'les columnes'} ${m(ext.added.map(i => i + 1).join(', '))}: hi afegim ${m(ext.added.map(i => 'e<sub>' + (i + 1) + '</sub>').join(', '))} i comprovem el rang posant-ho tot en files:</p>
-          ${G.gaussChainHTML(G.gaussInt(BF.concat(added)), { already: 'Ja és esglaonada: es veu directament el rang.' })}
-          <p>Surten ${n} files no nul·les: rang ${m(String(n))}. Són ${n} vectors independents en un espai de dimensió ${n}, per tant formen base:</p>
-          <p class="answer">${m('(' + vecsHTML(ext.basis) + ')')}</p>
-          ${d.poly ? '<p>En polinomis: ' + ext.basis.map(asPoly).join(', ') + '.</p>' : ''}
-          <div class="note">Qualsevol tria serveix si en total tens ${n} vectors independents. Comprova-ho amb el rang o, si és quadrada, amb el determinant ≠ 0.</div>`
+          <p>${m('dim ' + K + '<sup>' + n + '</sup> = ' + n)} i ${m('dim ' + name + ' = ' + r)}: necessitem ${m(n + ' − ' + r + ' = ' + (n - r))} ${n - r === 1 ? 'vector' : 'vectors'} més.</p>
+          ${EX.html}
+          <p class="answer">${m('(' + vecsHTML(EX.basis) + ')')}</p>
+          ${d.poly ? '<p>En polinomis: ' + EX.basis.map(asPoly).join(', ') + '.</p>' : ''}
+          <div class="note">Qualsevol tria serveix si en total tens ${n} vectors independents; la dels ${m('e<sub>j</sub>')} de les columnes sense pivot és la que funciona segur i no demana càlculs.</div>`
       });
     }
 

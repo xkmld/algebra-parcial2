@@ -178,7 +178,7 @@
   }
 
   // Esglaonament per files com es fa a mà: pivots ±1 si n'hi ha, combinacions enteres
-  // F_i ← aF_i − bF_p i simplificació pel mcd. opts.augment = nº de columnes de la dreta
+  // F_i : aF_i − bF_p (notació de les solucions del professor) i simplificació pel mcd. opts.augment = nº de columnes de la dreta
   // que no fan de pivot (terme independent).
   function gaussInt(M, opts) {
     opts = opts || {};
@@ -190,7 +190,7 @@
     A = A.map((r, i) => {
       const l = r.reduce((acc, x) => acc * x.d / igcd(acc, x.d), 1);
       if (l === 1) return r;
-      clear.push(Fsub(i) + ' ← ' + l + Fsub(i));
+      clear.push(Fsub(i) + ' : ' + l + Fsub(i));
       return r.map(x => x.mul(F(l)));
     });
     if (clear.length) stages.push({ ops: clear, mat: cp(A), note: 'traiem denominadors' });
@@ -228,7 +228,7 @@
         const gg = row.reduce((acc, x) => igcd(acc, x.n), 0);
         if (gg > 1) { row = row.map(x => x.div(F(gg))); rhs = '(' + rhs + ')/' + gg; }
         A[i] = row;
-        ops.push(Fsub(i) + ' ← ' + rhs);
+        ops.push(Fsub(i) + ' : ' + rhs);
       }
       if (ops.length) stages.push({ ops, mat: cp(A) });
       pivots.push({ row: pr, col: c });
@@ -322,6 +322,72 @@
     if (bs.inconsistent) return { html: html + '<p>Hi ha una fila ' + m('(0 … 0 | c)') + ' amb ' + m('c ≠ 0') + ': el sistema és <strong>incompatible</strong>.</p>', sol: null };
     html += '<p>Substitució enrere:</p>' + backSubLinesHTML(bs);
     return { html, sol: bs.expr.map(e => e.c) };
+  }
+
+
+  // Ampliar una família independent a base de K^n, com a classe: esglaonar per files, mirar
+  // les columnes amb pivot i afegir els vectors canònics e_j de les columnes SENSE pivot.
+  function extendHTML(rowsIn, n) {
+    const rows = rowsIn.map(r => r.map(x => F(x)));
+    const res = gaussInt(rows);
+    const E = res.E.filter(r => r.some(x => !x.isZero()));
+    const pc = res.pivots.map(p => p.col);
+    const added = [];
+    for (let j = 0; j < n; j++) if (!pc.includes(j)) added.push(j);
+    const e = j => Array.from({ length: n }, (_, k) => F(k === j ? 1 : 0));
+    const all = E.map((r, i) => ({ r, c: pc[i] })).concat(added.map(j => ({ r: e(j), c: j }))).sort((a, b) => a.c - b.c).map(o => o.r);
+    const cols = js => js.map(j => j + 1).join(', ');
+    let html = `<p>Posem els vectors com a <strong>files</strong> i esglaonem:</p>${gaussChainHTML(res, { already: 'Ja és esglaonada.' })}`;
+    html += `<p>Hi ha pivot ${pc.length === 1 ? 'a la columna' : 'a les columnes'} ${m(cols(pc))}${added.length ? '; falta pivot ' + (added.length === 1 ? 'a la columna' : 'a les columnes') + ' ' + m(cols(added)) : ''}. ${added.length ? 'Afegim ' + (added.length === 1 ? 'el vector canònic' : 'els vectors canònics') + ' ' + m(added.map(j => 'e<sub>' + (j + 1) + '</sub> = ' + vecHTML(e(j))).join(', ')) + ': cadascun posa un pivot on faltava, i la matriu (ordenant les files) queda esglaonada amb ' + n + ' pivots:' : 'Ja hi ha ' + n + ' pivots: no cal afegir res.'}</p>`;
+    if (added.length) html += mc(matHTML(all)) + `<p>${m('rang = ' + n)}: són ${n} vectors linealment independents de ${m('K<sup>' + n + '</sup>')}, que té dimensió ${n}, per tant formen base.</p>`;
+    return { html, added, addedVecs: added.map(e), echelon: E, pivots: pc, basis: rows.concat(added.map(e)) };
+  }
+
+  // Equacions implícites com a classe: base (en files) + vector genèric (x, y, z, …) com a
+  // última fila; esglaonem i el que queda a l'última fila s'ha d'anul·lar.
+  function implicitHTML(rowsIn, vars) {
+    const n = rowsIn[0].length;
+    vars = (vars || VARS).slice(0, n);
+    const pre = gaussInt(rowsIn.map(r => r.map(x => F(x))));
+    const E = pre.E.filter(r => r.some(x => !x.isZero()));
+    const piv = pre.pivots;
+    const r = E.length;
+    let g = Array.from({ length: n }, (_, j) => Array.from({ length: n }, (_, k) => F(j === k ? 1 : 0)));
+    const lf = L => linForm(L, vars);
+    const isZ = L => L.every(x => F(x).isZero());
+    const snap = () => E.map(row => row.map(x => Fmt.fracHTML(x))).concat([g.map(lf)]);
+    const stages = [{ ops: [], rows: snap() }];
+    const gi = Fsub(r);
+    piv.forEach(({ row: t, col: c }) => {
+      let a = E[t][c], L = g[c];
+      if (isZ(L)) return;
+      if (a.n < 0) { a = a.neg(); L = L.map(x => x.neg()); }
+      g = g.map((Lj, j) => Lj.map((coef, k) => coef.mul(a).sub(L[k].mul(E[t][j]))));
+      const nz = L.filter(x => !x.isZero()).length;
+      let term;
+      if (nz === 1) {
+        const k = L.findIndex(x => !x.isZero()), cf = L[k];
+        term = (cf.n < 0 ? ' + ' : ' − ') + (cf.abs().isOne() ? '' : Fmt.fracHTML(cf.abs())) + vars[k] + Fsub(t);
+      } else term = ' − (' + lf(L) + ')' + Fsub(t);
+      stages.push({ ops: [gi + ' : ' + (a.isOne() ? '' : Fmt.fracHTML(a)) + gi + term], rows: snap() });
+    });
+    const eqs = [];
+    for (let j = 0; j < n; j++) {
+      if (piv.some(p => p.col === j)) continue;
+      let L = g[j];
+      if (isZ(L)) continue;
+      const gg = L.reduce((acc, x) => igcd(acc, x.n), 0);
+      if (gg > 1) L = L.map(x => x.div(F(gg)));
+      if (L.find(x => !x.isZero()).n < 0) L = L.map(x => x.neg());
+      eqs.push(L);
+    }
+    let html = '';
+    if (pre.stages.length > 1) html += `<p>Primer esglaonem la base (en files):</p>${gaussChainHTML(pre)}`;
+    html += `<p>Un vector ${m('(' + vars.join(', ') + ')')} és del subespai si i només si afegir-lo com a fila <strong>no</strong> augmenta el rang, és a dir, si en esglaonar l'última fila queda nul·la:</p>`;
+    html += '<div class="gauss-chain">' + symMatHTML(stages[0].rows) + stages.slice(1).map(s =>
+      `<span class="gauss-arrow"><span class="gauss-ops">${s.ops.join('<br>')}</span><span class="gauss-sym">⟶</span></span>${symMatHTML(s.rows)}`).join('') + '</div>';
+    html += `<p>A les columnes sense pivot ${eqs.length === 1 ? 'queda' : 'queden'} ${eqs.length ? m(piv.length < n ? Array.from({ length: n }, (_, j) => j).filter(j => !piv.some(p => p.col === j) && !isZ(g[j])).map(j => lf(g[j])).join(', ') : '') : 'zeros'}: ${eqs.length === 1 ? 'ha' : 'han'} de valer 0.</p>`;
+    return { html, eqs, rank: r };
   }
 
   /* ---------- polinomis (coeficients Frac, grau baix primer) ---------- */
@@ -458,6 +524,6 @@
     m, mc, fh, vecHTML, vecsHTML, spanHTML, matHTML, linForm, eqHTML, mapFormula, stepsHTML,
     polyHTML, linFactor, factoredCharPoly, detAminusX, AminusX, symMatHTML, detBarsHTML,
     powTerm, sumTerms, comboHTML, powerComponents, powerExact, choiceYesNo, VARS, sup,
-    gaussInt, gaussChainHTML, backSub, backSubLinesHTML, kernelHTML, solveHTML, charPolyHTML, ruffiniHTML, PL, affineHTML
+    gaussInt, gaussChainHTML, backSub, backSubLinesHTML, kernelHTML, solveHTML, charPolyHTML, ruffiniHTML, PL, affineHTML, extendHTML, implicitHTML
   };
 })(typeof window !== 'undefined' ? window : globalThis);

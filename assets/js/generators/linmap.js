@@ -63,24 +63,8 @@
       ${cols.length > imB.length ? `<p class="muted">Compte: els vectors de la base s'agafen de ${m('A')}, no de l'esglaonada. Alternativa igual de vàlida: esglaonar ${m('A<sup>t</sup>')} (les columnes posades com a files) i quedar-se amb les files no nul·les.</p>` : ''}`;
     };
 
-    // vectors canònics que completen una família fins a una base de K^dim (greedy)
-    // (entre totes les tries de vectors canònics, la de |det| més petit: així P⁻¹ no té fraccions si es pot)
-    const completeWith = (fam, dim) => {
-      const need = dim - fam.length;
-      const E = i => Array.from({ length: dim }, (_, j) => F(i === j ? 1 : 0));
-      let best = null, bestDet = Infinity;
-      const rec = (start, pick) => {
-        if (pick.length === need) {
-          const all = fam.concat(pick.map(E));
-          const dt = Math.abs(Mat.det(all).toNumber());
-          if (dt > 0 && dt < bestDet) { bestDet = dt; best = pick.slice(); }
-          return;
-        }
-        for (let i = start; i < dim; i++) { pick.push(i); rec(i + 1, pick); pick.pop(); }
-      };
-      if (need > 0) rec(0, []);
-      return (best || []).map(E);
-    };
+    // com a classe: esglaonar i afegir els e_j de les columnes sense pivot
+    const completeWith = (fam, dim) => G.extendHTML(fam, dim).addedVecs;
     const rowsChain = rowsM => G.gaussChainHTML(G.gaussInt(rowsM), { already: 'Ja és esglaonada: es veu directament el rang.' });
 
     const P = {
@@ -146,16 +130,15 @@
           ${n !== mm ? `<div class="tip">Sense fer càlculs: ${n < mm ? `com que ${m('dim Im(f) ≤ ' + n + ' &lt; ' + mm)}, una aplicació ${m(K + '<sup>' + n + '</sup> → ' + K + '<sup>' + mm + '</sup>')} mai no pot ser exhaustiva` : `com que ${m('dim Ker(f) ≥ ' + n + ' − ' + mm + ' &gt; 0')}, una aplicació ${m(K + '<sup>' + n + '</sup> → ' + K + '<sup>' + mm + '</sup>')} mai no pot ser injectiva`}.</div>` : ''}` });
       },
       extendIm() {
-        const ext = LA.extendBasis(imB, mm);
+        const EX = G.extendHTML(imB, mm);
         statements.push(d.texts && d.texts.extendIm || `Amplieu la base ${m('B′')} que heu trobat a l'apartat anterior a una base de ${m(cod)}.`);
         parts.push({ title: 'Ampliar la base de la imatge', fields: [
           { type: 'vecs', n: mm, maxRows: Math.max(1, mm - r), allowEmpty: mm === r, label: 'Vectors que afegeixes a la teva base de Im(f):', validate: C.extensionOf(imB, mm, 'BIm') }
         ], solutionHTML: `
-          <p>${m('dim ' + cod + ' = ' + mm)} i ${m('dim Im(f) = ' + r)}: calen ${m(mm + ' − ' + r + ' = ' + (mm - r))} ${mm - r === 1 ? 'vector' : 'vectors'} més. Posem els vectors de ${m('B′')} com a files i hi afegim vectors de la base canònica que donin pivot nou:</p>
-          ${rowsChain(ext.basis)}
-          <p>Surten ${m(String(mm))} files no nul·les: rang ${mm}. Són ${mm} vectors linealment independents en un espai de dimensió ${mm}, per tant formen base.</p>
-          <p class="answer">${m('(' + vecsHTML(ext.basis) + ')')} és base de ${m(cod)}.</p>
-          <div class="note">Truc: tria els vectors canònics ${m('e<sub>j</sub>')} de les columnes on l'esglaonada de la base <em>no</em> té pivot; així el rang puja segur. Un determinant ${mm}×${mm} ≠ 0 també serveix de comprovació.</div>` });
+          <p>${m('dim ' + cod + ' = ' + mm)} i ${m('dim Im(f) = ' + r)}: calen ${m(mm + ' − ' + r + ' = ' + (mm - r))} ${mm - r === 1 ? 'vector' : 'vectors'} més.</p>
+          ${EX.html}
+          <p class="answer">${m('(' + vecsHTML(EX.basis) + ')')} és base de ${m(cod)}.</p>
+          <div class="note">Per què funciona: les files esglaonades generen el mateix que ${m('B′')}, i cada ${m('e<sub>j</sub>')} afegit posa un pivot en una columna on no n'hi havia. Un determinant ${mm}×${mm} ≠ 0 també serveix de comprovació.</div>` });
       },
       matBases() {
         const Bin = d.Bin || Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 1 : 0)));
@@ -193,9 +176,8 @@
         parts.push({ title: 'Ampliar la base del nucli', fields: [
           { type: 'vecs', key: 'KerExt', n, maxRows: Math.max(1, n - kerB.length), allowEmpty: kerB.length === n, label: 'Vectors que afegeixes a la teva base de Ker(f):', validate: C.extensionOf(kerB, n, 'BKer') }
         ], solutionHTML: `
-          <p>${m('dim Ker(f) = ' + kerB.length)}: calen ${m(n + ' − ' + kerB.length + ' = ' + (n - kerB.length))} vectors més. Posem la base del nucli en files i hi afegim vectors canònics que facin pujar el rang:</p>
-          ${rowsChain(ext)}
-          <p>Rang ${n}: són ${n} vectors independents de ${m(dom)}, per tant base.</p>
+          <p>${m('dim Ker(f) = ' + kerB.length)}: calen ${m(n + ' − ' + kerB.length + ' = ' + (n - kerB.length))} vectors més.</p>
+          ${G.extendHTML(kerB, n).html}
           <p class="answer">${m('B = (' + vecsHTML(ext) + ')')}</p>` });
       },
       kerInG() {
@@ -300,7 +282,8 @@
       imParam() {
         // vector v0 + a·v1 a la imatge
         const v0 = d.imParam.v0.map(x => F(x)), v1 = d.imParam.v1.map(x => F(x));
-        const W = LA.implicitEquations(imB, mm);
+        const IHim = G.implicitHTML(imB, G.VARS.slice(0, mm));
+        const W = IHim.eqs;
         let aVal = null, lines = [];
         W.forEach(w => {
           let ca = F(0), cst = F(0);
@@ -314,7 +297,9 @@
           { type: 'num', label: m('a ='), answer: aVal },
           { type: 'vector', n: mm, label: 'Un vector que no sigui de Im(f):', validate: x => (C.inSpan(x, imB.map(C.nv)) ? { ok: false, msg: 'Aquest vector sí que és de la imatge.' } : null) }
         ], solutionHTML: `
-          <p>${m('Im(f) = ⟨' + vecsHTML(imB) + '⟩')} té ${W.length === 1 ? 'equació' : 'equacions'} ${W.map(w => m(G.eqHTML(w, G.VARS))).join(', ')} (vectors ${m('w')} amb ${m('w·b = 0')} per a tota la base).</p>
+          <p>Equacions de ${m('Im(f) = ⟨' + vecsHTML(imB) + '⟩')}: base en files i vector genèric a sota.</p>
+          ${IHim.html}
+          <p>${m('Im(f)')}: ${W.map(w => m(G.eqHTML(w, G.VARS))).join(', ')}.</p>
           <p>Substituint ${m(d.imParam.label)}:</p>
           ${lines.map(l => mc(fh(l.ca) + 'a ' + (l.cst.n < 0 ? '− ' : '+ ') + fh(l.cst.abs()) + ' = 0')).join('')}
           <p class="answer">${m('a = ' + fh(aVal))}</p>
